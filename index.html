@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef1f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="骰子实验室">
+  <meta name="format-detection" content="telephone=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+  <title>骰子实验室 · 单双随机与达标分析</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1d22'/%3E%3Ccircle cx='23' cy='23' r='7' fill='none' stroke='%2369baff' stroke-width='4'/%3E%3Ccircle cx='41' cy='41' r='7' fill='none' stroke='%23ff8178' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120.png">
+  <link rel="apple-touch-startup-image" href="splash/launch-1320x2868-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1320x2868-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1290x2796-light.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1290x2796-dark.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1284x2778-light.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1284x2778-dark.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1242x2688-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1242x2688-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-828x1792-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-828x1792-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1206x2622-light.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1206x2622-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1179x2556-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1179x2556-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1170x2532-light.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1170x2532-dark.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1125x2436-light.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-1125x2436-dark.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <link rel="apple-touch-startup-image" href="splash/launch-750x1334-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="splash/launch-750x1334-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="refresh.css">
+  <link rel="stylesheet" href="ios.css">
+</head>
+<body>
+  <div class="ambient ambient--blue" aria-hidden="true"></div>
+  <div class="ambient ambient--red" aria-hidden="true"></div>
+  <div class="ambient ambient--mint" aria-hidden="true"></div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.9v12.2a.8.8 0 0 0 1.2.7l10-6.1a.8.8 0 0 0 0-1.4l-10-6.1a.8.8 0 0 0-1.2.7Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0-14.9-3.7L4 9.3"/><path d="M4 4.5v4.8h4.8"/><path d="M4 13a8.1 8.1 0 0 0 14.9 3.7L20 14.7"/><path d="M20 19.5v-4.8h-4.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.3 7V4.8h5.4V7"/><path d="m6.5 7 .8 11.2a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/><path d="M10 11v4.6M14 11v4.6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.2"/><path d="m7.8 10.7 4.2 4.2 4.2-4.2"/><path d="M4.5 16.3v2.4a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.4"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6.5-5.5 5.5 5.5 5.5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.3 19 6v5.4c0 4.2-2.8 7.6-7 9.3-4.2-1.7-7-5.1-7-9.3V6l7-2.7Z"/><path d="m8.6 11.8 2.2 2.2 4.6-4.7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z"/><path d="m4.2 12.2 7.8 4.1 7.8-4.1"/><path d="m4.2 15.8 7.8 4.1 7.8-4.1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 10.8v5.1"/><path d="M12 7.9h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.1 4.1 8.9-9.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.3 6.3 11.4 11.4M17.7 6.3 6.3 17.7"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></symbol>
+    <symbol id="i-arrow-down-left" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M15.5 17H7V8.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6v4.7l3.2 1.9"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 13.8a7.7 7.7 0 0 0 0-3.6l1.8-1.3-1.8-3.1-2.1.8a7.8 7.8 0 0 0-3.1-1.8L13.6 2h-3.2l-.4 2.8a7.8 7.8 0 0 0-3.1 1.8l-2.1-.8-1.8 3.1 1.8 1.3a7.7 7.7 0 0 0 0 3.6l-1.8 1.3 1.8 3.1 2.1-.8a7.8 7.8 0 0 0 3.1 1.8l.4 2.8h3.2l.4-2.8a7.8 7.8 0 0 0 3.1-1.8l2.1.8 1.8-3.1-1.8-1.3Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2a1.8 1.8 0 0 1 1.8-1.8h4l2 2.2h7.4a1.8 1.8 0 0 1 1.8 1.8v7.9a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8V7.2Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.7 14.6A8.2 8.2 0 0 1 9.4 4.3a8.4 8.4 0 1 0 10.3 10.3Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.2" y="4.5" width="17.6" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.2"/><circle cx="8.8" cy="8.8" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="8.8" r="1" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.2" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="15.2" r="1" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <div class="app-window" id="appWindow">
+    <header class="titlebar" id="titlebar">
+      <div class="traffic" aria-hidden="true">
+        <span class="traffic-dot traffic-dot--close"></span>
+        <span class="traffic-dot traffic-dot--min"></span>
+        <span class="traffic-dot traffic-dot--max"></span>
+      </div>
+      <div class="titlebar-title">
+        <span class="titlebar-mark" aria-hidden="true"><i></i><i></i></span>
+        <span>骰子实验室</span>
+        <span class="titlebar-slash" aria-hidden="true">/</span>
+        <span class="titlebar-sub">单双随机与达标分析</span>
+      </div>
+      <div class="titlebar-actions">
+        <button type="button" class="titlebar-link" id="aboutBtn">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>随机原理</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar" aria-label="模拟控制">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><i></i><i></i></div>
+          <div class="brand-copy">
+            <span class="brand-kicker">PARITY LAB</span>
+            <span class="brand-name">骰子实验室</span>
+          </div>
+        </div>
+
+        <div class="sidebar-intro">
+          <h1>让随机，<br>有迹可循。</h1>
+          <p>只分单双，不设种子。把每一次随机，变成看得见的轨迹。</p>
+        </div>
+
+        <section class="control-block" aria-labelledby="simLabel">
+          <div class="control-heading">
+            <span class="control-kicker" id="simLabel">模拟设置</span>
+            <span class="control-range">1 – 10,000 次</span>
+          </div>
+
+          <label class="field-label" for="rollCountInput">投掷次数</label>
+          <div class="count-field" id="countField">
+            <input id="rollCountInput" name="rollCount" type="text" inputmode="numeric" pattern="[0-9]*"
+                   value="1000" autocomplete="off" spellcheck="false" aria-describedby="countError">
+            <span class="count-unit">次</span>
+          </div>
+          <p class="field-error" id="countError" role="alert" hidden></p>
+
+          <div class="preset-row" role="group" aria-label="快捷次数">
+            <button type="button" class="preset-chip" data-count="100">100</button>
+            <button type="button" class="preset-chip is-active" data-count="1000">1,000</button>
+            <button type="button" class="preset-chip" data-count="5000">5,000</button>
+            <button type="button" class="preset-chip" data-count="10000">10,000</button>
+          </div>
+
+          <div class="sim-actions">
+            <button type="button" class="btn btn--primary" id="simulateBtn">
+              <svg class="icon icon--sm btn-icon-play" aria-hidden="true"><use href="#i-play"></use></svg>
+              <svg class="icon icon--sm btn-icon-refresh" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              <span id="simulateBtnText">开始模拟</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="resetBtn" title="清空当前结果">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-trash"></use></svg>
+              <span>清空</span>
+            </button>
+          </div>
+          <p class="control-note">每次模拟都会独立生成一组全新的随机序列。</p>
+        </section>
+
+        <section class="random-card" aria-label="随机源说明">
+          <div class="random-card-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-shield"></use></svg>
+          </div>
+          <div class="random-card-copy">
+            <strong>系统安全随机源</strong>
+            <p title="Web Crypto CSPRNG，每次独立抽取，单数与双数各 50%">Web Crypto · 独立抽取 · 50 : 50</p>
+          </div>
+          <button type="button" class="text-link" id="randomInfoBtn">原理</button>
+        </section>
+
+        <div class="sidebar-bottom">
+          <button type="button" class="settings-btn" id="settingsBtn" aria-haspopup="dialog" aria-controls="settingsDialog">
+            <span class="settings-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-gear"></use></svg></span>
+            <span class="settings-btn-copy">
+              <strong>设置</strong>
+              <small>外观主题 · 模拟默认值 · 导出位置</small>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+          <p class="sidebar-foot">本地离线运行 <span aria-hidden="true">·</span> 数据仅留在当前设备</p>
+        </div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <header class="workspace-head">
+          <div>
+            <p class="eyebrow">SIMULATION OVERVIEW</p>
+            <div class="workspace-title-row">
+              <h2 id="overviewTitle">本次模拟概览</h2>
+              <span class="run-badge" id="runBadge">#01</span>
+            </div>
+          </div>
+          <div class="workspace-actions">
+            <span class="sync-pill" id="syncPill"><i aria-hidden="true"></i><span id="syncText">等待模拟</span></span>
+            <button type="button" class="btn btn--outline btn--compact" id="exportBtn" disabled title="导出本次模拟的逐次明细 CSV">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-download"></use></svg>
+              <span>导出 CSV</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="stats-grid" aria-label="模拟结果概览">
+          <article class="stat-card stat-card--total" id="statCardTotal">
+            <div class="stat-head">
+              <span class="stat-label">总投掷</span>
+              <span class="stat-icon stat-icon--neutral" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
+            </div>
+            <div class="stat-number"><span id="statTotal">—</span><span class="stat-unit">次</span></div>
+            <div class="split-bar" aria-hidden="true"><span class="split-odd" id="oddBar"></span><span class="split-even" id="evenBar"></span></div>
+            <div class="stat-foot" id="totalFoot">等待开始模拟</div>
+          </article>
+          <article class="stat-card stat-card--odd">
+            <div class="stat-head">
+              <span class="stat-label"><i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数</span>
+              <span class="stat-icon stat-icon--odd" aria-hidden="true"><svg class="icon"><use href="#i-arrow-up-right"></use></svg></span>
+            </div>
+            <div class="stat-number"><span id="statOdd">—</span><span class="stat-unit">次</span></div>
+            <div class="rate-line"><span>单数胜率</span><strong id="statOddRate">—</strong></div>
+            <div class="thin-bar thin-bar--odd" aria-hidden="true"><span id="oddFill"></span></div>
+          </article>
+          <article class="stat-card stat-card--even">
+            <div class="stat-head">
+              <span class="stat-label"><i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数</span>
+              <span class="stat-icon stat-icon--even" aria-hidden="true"><svg class="icon"><use href="#i-arrow-down-left"></use></svg></span>
+            </div>
+            <div class="stat-number"><span id="statEven">—</span><span class="stat-unit">次</span></div>
+            <div class="rate-line"><span>双数胜率</span><strong id="statEvenRate">—</strong></div>
+            <div class="thin-bar thin-bar--even" aria-hidden="true"><span id="evenFill"></span></div>
+          </article>
+        </section>
+
+        <section class="card history-card" aria-labelledby="historyTitle">
+          <header class="history-head">
+            <div class="history-heading">
+              <p class="eyebrow">RECENT RUNS</p>
+              <div class="history-title-row">
+                <h3 id="historyTitle">模拟历史</h3>
+                <span class="history-count" id="historyCount">0 / 20</span>
+              </div>
+              <p class="card-sub">自动保留最近 20 次模拟，点击任意一组即可随时查看，或直接导出该组 CSV。</p>
+            </div>
+            <div class="history-tools">
+              <span class="history-auto"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>本机自动保存</span>
+              <button type="button" class="history-nav history-nav--prev" id="historyPrevBtn" aria-label="模拟历史向左滚动" title="向左查看">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+              </button>
+              <button type="button" class="history-nav" id="historyNextBtn" aria-label="模拟历史向右滚动" title="向右查看">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+              </button>
+            </div>
+          </header>
+          <div class="history-strip" id="historyList" aria-label="最近 20 次模拟记录"></div>
+          <p class="history-foot">超过 20 组后，最早的一组会自动移出历史；已导出的 CSV 文件不受影响。</p>
+        </section>
+
+        <section class="card results-card" aria-labelledby="resultsTitle">
+          <header class="card-head">
+            <div>
+              <p class="eyebrow">RESULT MAP</p>
+              <h3 id="resultsTitle">结果排列</h3>
+            </div>
+            <div class="legend" aria-label="图例">
+              <span class="legend-item"><i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数</span>
+              <span class="legend-item"><i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数</span>
+              <span class="legend-sep" aria-hidden="true"></span>
+              <span class="legend-note">空心圆圈 = 一次投掷</span>
+            </div>
+          </header>
+
+          <div class="empty-panel" id="resultsEmpty" hidden>
+            <div class="empty-orbits" aria-hidden="true">
+              <i class="mini-ring mini-ring--odd"></i><i class="mini-ring mini-ring--even"></i>
+              <i class="mini-ring mini-ring--even"></i><i class="mini-ring mini-ring--odd"></i>
+              <i class="mini-ring mini-ring--odd"></i><i class="mini-ring mini-ring--odd"></i>
+            </div>
+            <div>
+              <h4 id="resultsEmptyTitle">等待第一组随机结果</h4>
+              <p id="resultsEmptyText">在左侧设定投掷次数，然后点击「开始模拟」。</p>
+            </div>
+          </div>
+
+          <div class="result-grids" id="resultGrids">
+            <div class="grid-panel">
+              <div class="grid-head">
+                <div class="grid-title-wrap">
+                  <span class="format-glyph format-glyph--two" aria-hidden="true"><i></i><i></i></span>
+                  <div>
+                    <h4>两格排列</h4>
+                    <p>每列 2 次 · 自上而下，满列换列</p>
+                  </div>
+                </div>
+                <div class="grid-tools">
+                  <span class="col-badge" id="colCount2">0 列</span>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll2" data-direction="-1" aria-label="两格排列向左滚动" title="向左查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll2" data-direction="1" aria-label="两格排列向右滚动" title="向右查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="roll-scroll" id="gridScroll2" tabindex="0" aria-label="两格排列，可横向滚动">
+                <div class="roll-grid" id="grid2" role="img" aria-label="两格排列结果"></div>
+              </div>
+            </div>
+
+            <div class="grid-divider grid-divider--v" aria-hidden="true"></div>
+
+            <div class="grid-panel">
+              <div class="grid-head">
+                <div class="grid-title-wrap">
+                  <span class="format-glyph format-glyph--three" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <div>
+                    <h4>三格排列</h4>
+                    <p>每列 3 次 · 自上而下，满列换列</p>
+                  </div>
+                </div>
+                <div class="grid-tools">
+                  <span class="col-badge" id="colCount3">0 列</span>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll3" data-direction="-1" aria-label="三格排列向左滚动" title="向左查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll3" data-direction="1" aria-label="三格排列向右滚动" title="向右查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="roll-scroll" id="gridScroll3" tabindex="0" aria-label="三格排列，可横向滚动">
+                <div class="roll-grid" id="grid3" role="img" aria-label="三格排列结果"></div>
+              </div>
+            </div>
+
+            <div class="grid-divider grid-divider--h" aria-hidden="true"></div>
+
+            <div class="grid-panel">
+              <div class="grid-head">
+                <div class="grid-title-wrap">
+                  <span class="format-glyph format-glyph--four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <div>
+                    <h4>四格排列</h4>
+                    <p>每列 4 次 · 自上而下，满列换列</p>
+                  </div>
+                </div>
+                <div class="grid-tools">
+                  <span class="col-badge" id="colCount4">0 列</span>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll4" data-direction="-1" aria-label="四格排列向左滚动" title="向左查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll4" data-direction="1" aria-label="四格排列向右滚动" title="向右查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="roll-scroll" id="gridScroll4" tabindex="0" aria-label="四格排列，可横向滚动">
+                <div class="roll-grid" id="grid4" role="img" aria-label="四格排列结果"></div>
+              </div>
+            </div>
+
+            <div class="grid-divider grid-divider--v" aria-hidden="true"></div>
+
+            <div class="grid-panel">
+              <div class="grid-head">
+                <div class="grid-title-wrap">
+                  <span class="format-glyph format-glyph--six" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  <div>
+                    <h4>六格排列</h4>
+                    <p>每列 6 次 · 自上而下，满列换列</p>
+                  </div>
+                </div>
+                <div class="grid-tools">
+                  <span class="col-badge" id="colCount6">0 列</span>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll6" data-direction="-1" aria-label="六格排列向左滚动" title="向左查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll6" data-direction="1" aria-label="六格排列向右滚动" title="向右查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="roll-scroll" id="gridScroll6" tabindex="0" aria-label="六格排列，可横向滚动">
+                <div class="roll-grid" id="grid6" role="img" aria-label="六格排列结果"></div>
+              </div>
+            </div>
+          </div>
+          <p class="results-hint" id="resultsHint"><span aria-hidden="true">↔</span> 拖动圆点区域、使用箭头或滚动条，横向查看全部结果</p>
+        </section>
+
+        <section class="card analysis-card" aria-labelledby="analysisTitle">
+          <header class="card-head analysis-head">
+            <div class="analysis-heading">
+              <p class="eyebrow">TARGET ANALYSIS</p>
+              <h3 id="analysisTitle">胜率达标分析</h3>
+              <p class="card-sub">自定义目标胜率，定位累计胜率达到目标的每一次投掷。</p>
+            </div>
+            <div class="analysis-controls">
+              <div class="segmented" id="sideToggle" role="group" aria-label="选择分析对象">
+                <button type="button" class="segmented-btn is-active" data-side="1" aria-pressed="true">
+                  <i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数胜率
+                </button>
+                <button type="button" class="segmented-btn" data-side="0" aria-pressed="false">
+                  <i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数胜率
+                </button>
+              </div>
+              <label class="target-control" for="targetInput">
+                <span class="target-label">目标胜率 <b>≥</b></span>
+                <span class="target-input-shell">
+                  <input id="targetInput" name="targetRate" type="text" inputmode="decimal" value="55.00" maxlength="6"
+                         autocomplete="off" spellcheck="false" aria-describedby="targetError">
+                  <span class="target-percent" aria-hidden="true">%</span>
+                </span>
+              </label>
+            </div>
+          </header>
+          <p class="target-error" id="targetError" role="alert" hidden></p>
+
+          <div class="empty-panel empty-panel--analysis" id="analysisEmpty" hidden>
+            <div class="empty-chart" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <svg viewBox="0 0 120 42" preserveAspectRatio="none"><path d="M2 32 18 27 32 30 47 21 62 24 76 15 92 19 118 9"/></svg>
+            </div>
+            <div>
+              <h4 id="analysisEmptyTitle">模拟之后，分析会出现在这里</h4>
+              <p id="analysisEmptyText">你会看到累计胜率轨迹与所有达标时刻，点击任一次数即可回看当时的排列。</p>
+            </div>
+          </div>
+
+          <div class="analysis-content" id="analysisContent">
+            <div class="analysis-layout">
+              <div class="chart-block">
+                <div class="block-head">
+                  <div>
+                    <h4>累计胜率轨迹</h4>
+                    <p id="chartSubtitle">单数占比 · 横轴为投掷次数</p>
+                  </div>
+                  <span class="target-badge" id="targetBadge">目标 ≥ 55.00%</span>
+                </div>
+                <div class="chart-wrap" id="chartWrap" data-side="1">
+                  <svg id="rateChart" class="rate-chart" viewBox="0 0 760 252" role="img" aria-label="累计胜率轨迹图"></svg>
+                  <div class="chart-tooltip" id="chartTooltip" hidden></div>
+                </div>
+                <div class="chart-meta">
+                  <div class="chart-legend">
+                    <span><i class="legend-line legend-line--rate" aria-hidden="true"></i>累计胜率</span>
+                    <span><i class="legend-line legend-line--target" aria-hidden="true"></i>目标线</span>
+                    <span><i class="legend-band" aria-hidden="true"></i>达标区间</span>
+                  </div>
+                  <span class="chart-hint">移动查看 · 点击轨迹回看当时排列</span>
+                </div>
+              </div>
+
+              <div class="moments-block">
+                <div class="block-head moments-head">
+                  <div>
+                    <h4>达标时刻 <span class="count-pill" id="momentCount">0</span></h4>
+                    <p id="momentsSub">满足目标的投掷位置</p>
+                  </div>
+                </div>
+                <div class="mode-switch" id="modeToggle" role="group" aria-label="达标口径">
+                  <button type="button" class="mode-btn is-active" data-mode="all" aria-pressed="true" title="列出每一个累计胜率达到目标的投掷位置">全部达标</button>
+                  <button type="button" class="mode-btn" data-mode="new" aria-pressed="false" title="只列出由未达标转为达标的首次位置">突破时刻</button>
+                </div>
+                <div class="moments-list" id="momentsList"></div>
+                <p class="moments-foot" id="momentsFoot">点击任一次数，回看当时的结果排列。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="workspace-foot">
+          <span><i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数 = 1 · 3 · 5</span>
+          <span><i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数 = 2 · 4 · 6</span>
+          <span class="workspace-foot-spacer"></span>
+          <span>结果仅展示单双，不生成具体点数</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- iPhone / iPad standalone shell (hidden on desktop and in normal browser tabs) -->
+  <header class="ios-navbar" id="iosNavbar" aria-label="骰子实验室导航">
+    <button type="button" class="ios-nav-brand" id="iosHomeBtn" aria-label="返回模拟首页">
+      <span class="ios-brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span>骰子实验室</span>
+    </button>
+    <div class="ios-nav-actions">
+      <button type="button" class="ios-nav-btn" id="iosAboutBtn" aria-label="随机与统计口径" title="随机原理">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+      </button>
+      <button type="button" class="ios-nav-btn" id="iosSettingsBtn" aria-label="设置" title="设置">
+        <svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="ios-tabbar" id="iosTabbar" aria-label="主导航">
+    <button type="button" class="ios-tab is-active" data-ios-tab-target="simulate" aria-current="page">
+      <span class="ios-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-dice"></use></svg></span><span>模拟</span>
+    </button>
+    <button type="button" class="ios-tab" data-ios-tab-target="history">
+      <span class="ios-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"></use></svg></span><span>历史</span>
+    </button>
+    <button type="button" class="ios-tab" data-ios-tab-target="maps">
+      <span class="ios-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span><span>排列</span>
+    </button>
+    <button type="button" class="ios-tab" data-ios-tab-target="analysis">
+      <span class="ios-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"></use></svg></span><span>分析</span>
+    </button>
+  </nav>
+
+  <dialog class="sheet snapshot-dialog" id="snapshotDialog" aria-labelledby="snapshotTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">ROLL SNAPSHOT</p>
+          <h2 id="snapshotTitle">第 1 次时</h2>
+          <p class="sheet-sub" id="snapshotSubtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" id="snapshotClose" aria-label="关闭回看">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="snapshot-summary">
+        <div class="snapshot-rate" id="snapshotRateBlock">
+          <div class="snapshot-rate-top">
+            <span id="snapshotRateLabel">单数累计胜率</span>
+            <span class="status-badge" id="snapshotStatus">已达标</span>
+          </div>
+          <strong id="snapshotRate">0.00%</strong>
+          <p id="snapshotTarget">目标 ≥ 55.00%</p>
+        </div>
+        <dl class="snapshot-facts">
+          <div><dt>已投掷</dt><dd id="snapshotTotal">0 <small>次</small></dd></div>
+          <div class="fact-odd"><dt><i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数</dt><dd id="snapshotOdd">0 <small>次</small></dd></div>
+          <div class="fact-even"><dt><i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数</dt><dd id="snapshotEven">0 <small>次</small></dd></div>
+        </dl>
+      </div>
+
+      <div class="snapshot-toolbar">
+        <div class="snap-tabs" role="tablist" aria-label="排列格式">
+          <button type="button" class="snap-tab is-active" id="snapTab2" role="tab" aria-selected="true" aria-controls="snapshotViewport" data-rows="2">两格排列</button>
+          <button type="button" class="snap-tab" id="snapTab3" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="3" tabindex="-1">三格排列</button>
+          <button type="button" class="snap-tab" id="snapTab4" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="4" tabindex="-1">四格排列</button>
+          <button type="button" class="snap-tab" id="snapTab6" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="6" tabindex="-1">六格排列</button>
+        </div>
+        <div class="snapshot-toolbar-meta">
+          <span class="snapshot-focus-legend"><i class="focus-swatch" aria-hidden="true"></i>淡绿色 = 本次第 <b id="snapFocusNumber">1</b> 次</span>
+          <span class="snapshot-grid-meta" id="snapshotGridMeta"></span>
+        </div>
+      </div>
+
+      <div class="snapshot-viewport" id="snapshotViewport" role="tabpanel" aria-labelledby="snapTab2" tabindex="0">
+        <div class="roll-grid" id="snapshotGrid" role="img" aria-label="回看结果排列"></div>
+      </div>
+
+      <div class="snapshot-viewfoot">
+        <span id="snapshotFootNote">仅展示当时的前缀结果，不改变当前模拟。</span>
+        <div class="snapshot-jumps">
+          <button type="button" class="text-link text-link--button" id="snapStartBtn">回到开头</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="text-link text-link--button" id="snapEndBtn">定位到本次</button>
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <span class="sheet-foot-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg>累计胜率会随投掷波动，达标不代表之后会持续达标。</span>
+        <button type="button" class="btn btn--primary btn--compact" id="snapshotCloseBtn">关闭回看</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="sheet settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">PREFERENCES</p>
+          <h2 id="settingsTitle">设置</h2>
+          <p class="sheet-sub">外观、模拟默认值与导出位置，更改后立即生效。</p>
+        </div>
+        <button type="button" class="icon-btn" id="settingsClose" aria-label="关闭设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="settings-groups">
+        <section class="settings-group" aria-labelledby="settingsAppearanceLabel">
+          <h3 class="settings-group-title" id="settingsAppearanceLabel">外观</h3>
+          <div class="settings-card">
+            <div class="settings-row settings-row--theme">
+              <div class="settings-copy">
+                <span class="settings-label">主题</span>
+                <span class="settings-desc">像 iPhone 的外观设置一样，在浅色、深色或跟随系统之间切换。</span>
+              </div>
+              <div class="theme-picker" id="themePicker" role="group" aria-label="主题">
+                <button type="button" class="theme-option is-active" data-theme-choice="system" aria-pressed="true">
+                  <span class="theme-swatch theme-swatch--system" aria-hidden="true"><i></i></span>
+                  <span>跟随系统</span>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">
+                  <span class="theme-swatch theme-swatch--light" aria-hidden="true"><i></i></span>
+                  <span>浅色</span>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">
+                  <span class="theme-swatch theme-swatch--dark" aria-hidden="true"><i></i></span>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="settingsSimulationLabel">
+          <h3 class="settings-group-title" id="settingsSimulationLabel">模拟与分析</h3>
+          <div class="settings-card">
+            <div class="settings-row">
+              <label class="settings-copy" for="settingsCount">
+                <span class="settings-label">投掷次数</span>
+                <span class="settings-desc">1 – 10,000 次，与左侧输入框同步</span>
+              </label>
+              <div class="settings-field-wrap">
+                <div class="settings-field" id="settingsCountField">
+                  <input id="settingsCount" name="settingsCount" type="text" inputmode="numeric" pattern="[0-9]*"
+                         value="1000" autocomplete="off" spellcheck="false" aria-describedby="settingsCountError">
+                  <span aria-hidden="true">次</span>
+                </div>
+                <p class="settings-error" id="settingsCountError" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="settings-divider" aria-hidden="true"></div>
+            <div class="settings-row">
+              <div class="settings-copy">
+                <span class="settings-label">分析对象</span>
+                <span class="settings-desc">选择要统计达标时刻的单双一方</span>
+              </div>
+              <div class="segmented settings-segmented" id="settingsSideToggle" role="group" aria-label="设置分析对象">
+                <button type="button" class="segmented-btn is-active" data-settings-side="1" aria-pressed="true">
+                  <i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数
+                </button>
+                <button type="button" class="segmented-btn" data-settings-side="0" aria-pressed="false">
+                  <i class="mini-ring mini-ring--even" aria-hidden="true"></i>双数
+                </button>
+              </div>
+            </div>
+            <div class="settings-divider" aria-hidden="true"></div>
+            <div class="settings-row">
+              <label class="settings-copy" for="settingsTarget">
+                <span class="settings-label">目标胜率</span>
+                <span class="settings-desc">累计胜率 ≥ 目标时记为达标</span>
+              </label>
+              <div class="settings-field-wrap">
+                <div class="settings-field settings-field--percent" id="settingsTargetField">
+                  <input id="settingsTarget" name="settingsTarget" type="text" inputmode="decimal" value="55.00" maxlength="6"
+                         autocomplete="off" spellcheck="false" aria-describedby="settingsTargetError">
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="settings-error" id="settingsTargetError" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="settings-divider" aria-hidden="true"></div>
+            <div class="settings-row">
+              <div class="settings-copy">
+                <span class="settings-label">达标口径</span>
+                <span class="settings-desc">全部达标，或仅看每次向上突破</span>
+              </div>
+              <div class="segmented settings-segmented" id="settingsModeToggle" role="group" aria-label="设置达标口径">
+                <button type="button" class="segmented-btn is-active" data-settings-mode="all" aria-pressed="true">全部达标</button>
+                <button type="button" class="segmented-btn" data-settings-mode="new" aria-pressed="false">突破时刻</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="settingsExportLabel">
+          <h3 class="settings-group-title" id="settingsExportLabel">数据导出</h3>
+          <div class="settings-card">
+            <div class="settings-row settings-row--export">
+              <div class="settings-copy">
+                <span class="settings-label">CSV 导出路径（自定义文件夹）</span>
+                <span class="settings-desc" id="exportPathDescription">默认使用浏览器的下载文件夹。选择一个文件夹后，之后导出会直接保存到那里。</span>
+              </div>
+              <div class="export-dir-controls">
+                <span class="export-folder" id="exportFolderDisplay">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-folder"></use></svg>
+                  <span id="exportFolderName">默认下载文件夹</span>
+                </span>
+                <div class="export-dir-actions">
+                  <button type="button" class="btn btn--outline btn--compact" id="pickExportDirBtn">选择文件夹…</button>
+                  <button type="button" class="text-link text-link--button" id="clearExportDirBtn" hidden>恢复默认位置</button>
+                </div>
+              </div>
+            </div>
+            <p class="settings-hint">自定义路径由系统文件夹选择器授权；浏览器出于隐私只向页面提供所选文件夹的名称，不会暴露完整路径。首次写入新文件夹时，系统可能会再次请求确认。</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-foot settings-foot">
+        <button type="button" class="text-link text-link--button" id="resetSettingsBtn">恢复默认设置</button>
+        <span class="settings-saved">更改会自动保存</span>
+        <button type="button" class="btn btn--primary btn--compact" id="settingsDoneBtn">完成</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="sheet about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2 id="aboutTitle">随机与统计口径</h2>
+          <p class="sheet-sub">几个关键问题，一次说清楚。</p>
+        </div>
+        <button type="button" class="icon-btn" id="aboutClose" aria-label="关闭说明">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="about-grid">
+        <article class="principle">
+          <span class="principle-no">01</span>
+          <h3>每一次都是独立随机</h3>
+          <p>每个结果都来自系统密码学随机源 <code>crypto.getRandomValues</code>，不设种子，不使用 <code>Math.random</code>。历史结果不会影响下一次投掷，也无法据此预测下一次。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-no">02</span>
+          <h3>无偏的单双映射</h3>
+          <p>每个随机字节有 256 种等概率取值，取最低位后，0 与 1 各占 128 种。映射为 1 → 单数、0 → 双数，所以单数与双数都是严格的 50% 概率，没有取模偏差。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-no">03</span>
+          <h3>累计胜率如何计算</h3>
+          <p>截至第 n 次，单数胜率 = 前 n 次中单数的次数 ÷ n；双数胜率同理。胜率是随投掷次数不断变化的累计值，不是固定不变的预测值。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-no">04</span>
+          <h3>两种“达标时刻”</h3>
+          <p><b>全部达标</b>列出每一个累计胜率 ≥ 目标的投掷位置；<b>突破时刻</b>只保留上一次尚未达标、这一次首次达标的位置。<br>比较时使用整数运算，避免小数误差。</p>
+        </article>
+      </div>
+
+      <div class="formula-card" aria-label="统计公式">
+        <div>
+          <span>单数累计胜率</span>
+          <strong>单数累计次数 ÷ 已投掷次数 × 100%</strong>
+        </div>
+        <div>
+          <span>达标条件</span>
+          <strong>累计胜率 ≥ 目标胜率</strong>
+        </div>
+      </div>
+
+      <p class="about-note">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span>严谨来说，CSPRNG 是密码学安全的伪随机数生成器，并不等同于量子物理随机；在本应用中，它由操作系统熵池支撑，结果不可预测、不可复现，且单双概率严格各半。</span>
+      </p>
+
+      <footer class="sheet-foot">
+        <button type="button" class="btn btn--primary btn--compact" id="aboutCloseBtn">知道了</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+  <script src="ios.js"></script>
+</body>
+</html>
