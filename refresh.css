@@ -1330,6 +1330,12 @@ html[data-theme="dark"] #snapshotDialog[data-analysis="score"] {
   background: var(--surface-soft);
 }
 
+/* Never let the flexible sheet shrink (and silently clip) the roll grid:
+   on short screens the sheet itself scrolls instead of hiding rows 5–6. */
+.snapshot-viewport {
+  flex-shrink: 0;
+}
+
 .snapshot-score-stats-head {
   display: flex;
   flex: none;

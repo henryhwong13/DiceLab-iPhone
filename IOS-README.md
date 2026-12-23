@@ -33,7 +33,7 @@
 
 ## 第一步：把应用发布到一个 HTTPS 地址
 
-`release/DiceLab-iOS-PWA/` 文件夹和 `release/DiceLab-iOS-PWA-1.4.2.zip` 就是可以直接部署的完整文件（两者内容相同，任选其一）。
+`release/DiceLab-iOS-PWA/` 文件夹和 `release/DiceLab-iOS-PWA-1.4.3.zip` 就是可以直接部署的完整文件（两者内容相同，任选其一）。
 
 选择任意一种你惯用的静态托管方式，把**整个文件夹里的内容**上传到同一个目录：
 
