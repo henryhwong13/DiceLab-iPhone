@@ -319,6 +319,9 @@
       snapshotTotal: byId('snapshotTotal'),
       snapshotOdd: byId('snapshotOdd'),
       snapshotEven: byId('snapshotEven'),
+      snapshotPlusCount: byId('snapshotPlusCount'),
+      snapshotZeroCount: byId('snapshotZeroCount'),
+      snapshotMinusCount: byId('snapshotMinusCount'),
       snapshotDisclaimer: byId('snapshotDisclaimer'),
       snapshotGridMeta: byId('snapshotGridMeta'),
       snapshotViewport: byId('snapshotViewport'),
@@ -1962,6 +1965,12 @@
     els.snapshotTotal.innerHTML = formatInt(roll) + ' <small>次</small>';
     els.snapshotOdd.innerHTML = formatInt(summary.odd) + ' <small>次</small>';
     els.snapshotEven.innerHTML = formatInt(summary.even) + ' <small>次</small>';
+    const plusCount = state.scoreSeries ? state.scoreSeries.plusCounts[roll - 1] || 0 : 0;
+    const zeroCount = state.scoreSeries ? state.scoreSeries.zeroCounts[roll - 1] || 0 : 0;
+    const minusCount = state.scoreSeries ? state.scoreSeries.minusCounts[roll - 1] || 0 : 0;
+    els.snapshotPlusCount.textContent = formatInt(plusCount);
+    els.snapshotZeroCount.textContent = formatInt(zeroCount);
+    els.snapshotMinusCount.textContent = formatInt(minusCount);
 
     const requestedRows = Number(state.snapshotRows);
     const rows = FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2;
@@ -2291,6 +2300,7 @@
   function buildCsvPayload(rolls, runNo) {
     const side = state.targetSide;
     const label = sideLabel();
+    const scoreSeries = Core.buildScoreSeries(rolls);
     const header = [
       '序号',
       '结果',
@@ -2298,7 +2308,13 @@
       '双数累计次数',
       '单数累计胜率(%)',
       '双数累计胜率(%)',
-      '是否达到' + label + targetText() + '%目标'
+      '是否达到' + label + targetText() + '%目标',
+      '本次结算分',
+      '当前总分',
+      '当前总分是否大于等于0',
+      '出现+1分次数',
+      '出现0分次数',
+      '出现-2分次数'
     ];
     const lines = [header.join(',')];
     let oddCount = 0;
@@ -2311,6 +2327,8 @@
       const evenCount = total - oddCount;
       const wins = side === Core.RESULT.ODD ? oddCount : evenCount;
       const qualifies = Core.qualifies(wins, total, state.targetBp) ? '是' : '否';
+      const currentScore = scoreSeries.scores[i];
+      const scoreQualified = currentScore >= Core.SCORE_TARGET ? '是' : '否';
       lines.push(
         [
           total,
@@ -2319,7 +2337,13 @@
           evenCount,
           ((oddCount / total) * 100).toFixed(2),
           ((evenCount / total) * 100).toFixed(2),
-          qualifies
+          qualifies,
+          scoreSeries.deltas[i],
+          currentScore,
+          scoreQualified,
+          scoreSeries.plusCounts[i],
+          scoreSeries.zeroCounts[i],
+          scoreSeries.minusCounts[i]
         ].join(',')
       );
     }

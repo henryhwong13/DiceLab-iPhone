@@ -552,6 +552,23 @@
         </dl>
       </div>
 
+      <section class="snapshot-score-stats" id="snapshotScoreStats" aria-label="截至本次的加减分统计">
+        <div class="snapshot-score-stats-head">
+          <span>加减分统计</span><small>截至本次投掷</small>
+        </div>
+        <div class="snapshot-score-cells">
+          <div class="snapshot-score-stat snapshot-score-stat--gain">
+            <span>出现+1分次数</span><strong id="snapshotPlusCount">0</strong><small>次</small>
+          </div>
+          <div class="snapshot-score-stat snapshot-score-stat--zero">
+            <span>出现0分次数</span><strong id="snapshotZeroCount">0</strong><small>次</small>
+          </div>
+          <div class="snapshot-score-stat snapshot-score-stat--loss">
+            <span>出现-2分次数</span><strong id="snapshotMinusCount">0</strong><small>次</small>
+          </div>
+        </div>
+      </section>
+
       <div class="snapshot-toolbar">
         <div class="snap-tabs" role="tablist" aria-label="排列格式">
           <button type="button" class="snap-tab is-active" id="snapTab2" role="tab" aria-selected="true" aria-controls="snapshotViewport" data-rows="2">两格排列</button>

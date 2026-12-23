@@ -166,14 +166,23 @@
    *
    * 返回值中 scores[i] 是看完前 i+1 次后的累计总分；deltas[i] 是第 i+1 次
    * 结算带来的分数变化（通常为 0；结算单数处可能为 +1 或 −2）。
+   * plusCounts / zeroCounts / minusCounts 分别记录截至前 i+1 次已经结算的
+   * 「+1 分 / 0 分 / −2 分」连续双数段次数。0 分次数只统计规则中的连续 3 次
+   * 双数段；连续 1 次双数、开头或结尾未闭合的连续双数段不计入三种情况。
    */
   function buildScoreSeries(rolls) {
     const length = rolls.length;
     const scores = new Int32Array(length);
     const deltas = new Int8Array(length);
+    const plusCounts = new Uint32Array(length);
+    const zeroCounts = new Uint32Array(length);
+    const minusCounts = new Uint32Array(length);
     let score = 0;
     let evenRun = 0;
     let hasLeadingOdd = false;
+    let plusTotal = 0;
+    let zeroTotal = 0;
+    let minusTotal = 0;
     for (let i = 0; i < length; i += 1) {
       const isEven = (rolls[i] & 1) === RESULT.EVEN;
       if (isEven) {
@@ -186,8 +195,12 @@
         if (hasLeadingOdd) {
           if (evenRun === 2) {
             delta = 1;
+            plusTotal += 1;
+          } else if (evenRun === 3) {
+            zeroTotal += 1;
           } else if (evenRun >= 4) {
             delta = -2;
+            minusTotal += 1;
           }
         }
         if (delta !== 0) {
@@ -198,8 +211,11 @@
         hasLeadingOdd = false;
       }
       scores[i] = score;
+      plusCounts[i] = plusTotal;
+      zeroCounts[i] = zeroTotal;
+      minusCounts[i] = minusTotal;
     }
-    return { scores, deltas };
+    return { scores, deltas, plusCounts, zeroCounts, minusCounts };
   }
 
   /**

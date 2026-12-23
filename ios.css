@@ -1659,3 +1659,26 @@ html.ios-mode .analysis-content[data-analysis="score"] .chart-line {
 html.ios-mode .analysis-content[data-analysis="score"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
 }
+
+html.ios-mode .snapshot-score-stats {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 11px;
+  border-color: var(--ios-separator);
+  border-radius: 16px;
+  background: var(--surface-soft);
+}
+
+html.ios-mode .snapshot-score-stats-head {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+html.ios-mode .snapshot-score-stat {
+  border-color: var(--ios-separator);
+  background: var(--ios-card);
+  box-shadow: none;
+}
