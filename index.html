@@ -376,14 +376,19 @@
           <header class="card-head analysis-head">
             <div class="analysis-heading">
               <p class="eyebrow" id="analysisEyebrow">SCORE ANALYSIS</p>
-              <h3 id="analysisTitle">加减分分析</h3>
-              <p class="card-sub" id="analysisSubtitle">固定加减分规则，定位累计总分 ≥ 0 分的每一次投掷。</p>
+              <h3 id="analysisTitle">加减分分析一</h3>
+              <p class="card-sub" id="analysisSubtitle">固定规则一（2 连 +1、3 连 0、4 连及以上 −2），定位累计总分 ≥ 0 分的每一次投掷。</p>
             </div>
             <div class="analysis-tabs" id="analysisTabs" role="tablist" aria-label="分析类型">
               <button type="button" class="analysis-tab is-active" id="analysisTabScore" role="tab" aria-selected="true"
-                      aria-controls="analysisContent" data-analysis-tab="score">
+                      aria-controls="analysisContent" data-analysis-tab="score" aria-label="加减分分析一">
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
-                <span class="analysis-tab-copy"><strong>加减分</strong><small>固定规则</small></span>
+                <span class="analysis-tab-copy"><strong>加减分一</strong><small>规则一</small></span>
+              </button>
+              <button type="button" class="analysis-tab" id="analysisTabScore2" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="score2" aria-label="加减分分析二" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>加减分二</strong><small>规则二</small></span>
               </button>
               <button type="button" class="analysis-tab" id="analysisTabRate" role="tab" aria-selected="false"
                       aria-controls="analysisContent" data-analysis-tab="rate" tabindex="-1">
@@ -426,6 +431,17 @@
                 <span class="score-rule-copy"><strong>连续 ≥ 4 次双数</strong><small>第 4 次双数立即 −2，每段一次</small></span>
               </div>
               <p class="score-rule-note">连续 2 次双数需前后都是单数，在后面的单数处结算 +1；连续 3 次双数在紧接的单数确认后记一次 0 分；连续双数一到第 4 次就立即扣 2 分并记一次，不必再等单数，同一段继续增加不重复扣分。连续 1 次双数，以及开头没有前置单数的 2 连双数，不加减分。</p>
+            </div>
+            <div class="score-rules score-rules--two" id="scoreRulesTwo" aria-label="加减分分析二规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>单独连续 2 次双数</strong><small>前后都是单数，在随后单数处 +1（与分析一相同）</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−1<small>分</small></span>
+                <span class="score-rule-copy"><strong>连续 ≥ 3 次双数</strong><small>第 3 次双数立即 −1，每段一次</small></span>
+              </div>
+              <p class="score-rule-note">分析二的 +1 与分析一完全一致：只有单独且连续 2 次双数，并且前一位、后一位结果都是单数时，才在后面的单数处 +1。只要连续双数到达第 3 次，这一投就立即 −1 并记一次「出现-1分次数」，不必等后面的单数；同一段继续延长到第 4、5…次不重复扣分。连续 1 次双数、开头没有前置单数的 2 连双数，不加减分。</p>
             </div>
           </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>
@@ -554,17 +570,17 @@
 
       <section class="snapshot-score-stats" id="snapshotScoreStats" aria-label="截至本次的加减分统计">
         <div class="snapshot-score-stats-head">
-          <span>加减分统计</span><small>截至本次投掷</small>
+          <span id="snapshotScoreStatsTitle">加减分统计 · 分析一</span><small>截至本次投掷</small>
         </div>
         <div class="snapshot-score-cells">
           <div class="snapshot-score-stat snapshot-score-stat--gain">
             <span>出现+1分次数</span><strong id="snapshotPlusCount">0</strong><small>次</small>
           </div>
-          <div class="snapshot-score-stat snapshot-score-stat--zero">
+          <div class="snapshot-score-stat snapshot-score-stat--zero" id="snapshotZeroStat">
             <span>出现0分次数</span><strong id="snapshotZeroCount">0</strong><small>次</small>
           </div>
           <div class="snapshot-score-stat snapshot-score-stat--loss">
-            <span>出现-2分次数</span><strong id="snapshotMinusCount">0</strong><small>次</small>
+            <span id="snapshotMinusLabel">出现-2分次数</span><strong id="snapshotMinusCount">0</strong><small>次</small>
           </div>
         </div>
       </section>

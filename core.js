@@ -219,6 +219,53 @@
   }
 
   /**
+   * 加减分分析二。
+   *
+   * - 连续 2 次双数且前后都是单数：在后面的单数处 +1 分（与分析一相同）；
+   * - 连续双数一旦到达第 3 次：当投立即 −1 分并记一次 −1 分次数；
+   *   同一段继续延长到 4、5…次不重复扣分，也不需要等后面的单数；
+   * - 连续 1 次双数、开头没有前置单数的 2 连双数：不加减分。
+   */
+  function buildScoreSeriesTwo(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusCounts = new Uint32Array(length);
+    const minusOneCounts = new Uint32Array(length);
+    let score = 0;
+    let evenRun = 0;
+    let hasLeadingOdd = false;
+    let plusTotal = 0;
+    let minusOneTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      const isEven = (rolls[i] & 1) === RESULT.EVEN;
+      if (isEven) {
+        if (evenRun === 0) {
+          hasLeadingOdd = i > 0 && (rolls[i - 1] & 1) === RESULT.ODD;
+        }
+        evenRun += 1;
+        if (evenRun === 3) {
+          score -= 1;
+          deltas[i] = -1;
+          minusOneTotal += 1;
+        }
+      } else if (evenRun > 0) {
+        if (evenRun === 2 && hasLeadingOdd) {
+          score += 1;
+          deltas[i] = 1;
+          plusTotal += 1;
+        }
+        evenRun = 0;
+        hasLeadingOdd = false;
+      }
+      scores[i] = score;
+      plusCounts[i] = plusTotal;
+      minusOneCounts[i] = minusOneTotal;
+    }
+    return { scores, deltas, plusCounts, minusOneCounts };
+  }
+
+  /**
    * 返回累计总分 ≥ 0 的投掷位置。
    * mode='all'：每一个总分 ≥ 0 的前缀位置；
    * mode='new'：上一次总分低于 0、这一次结算后总分首次回到 ≥ 0 的位置
@@ -300,6 +347,7 @@
     buildSeries,
     findMoments,
     buildScoreSeries,
+    buildScoreSeriesTwo,
     findScoreMoments,
     groupRolls,
     computeSummary

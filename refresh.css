@@ -1140,16 +1140,16 @@ html[data-theme="dark"] {
     0 0 0 0.5px rgba(20, 28, 45, 0.05);
 }
 
-.analysis-tab[data-analysis-tab="score"].is-active {
+.analysis-tab[data-analysis-tab^="score"].is-active {
   color: var(--score-strong);
 }
 
-.analysis-tab[data-analysis-tab="score"].is-active .analysis-tab-icon {
+.analysis-tab[data-analysis-tab^="score"].is-active .analysis-tab-icon {
   background: var(--score-soft);
   color: var(--score-color);
 }
 
-.analysis-tab[data-analysis-tab="score"].is-active .analysis-tab-copy small {
+.analysis-tab[data-analysis-tab^="score"].is-active .analysis-tab-copy small {
   color: var(--score-strong);
   opacity: 0.76;
 }
@@ -1268,7 +1268,7 @@ html[data-theme="dark"] {
   line-height: 1.65;
 }
 
-.analysis-content[data-analysis="score"] {
+.analysis-content[data-analysis^="score"] {
   --chart-color: var(--score-color);
   --chart-strong: var(--score-strong);
   --chart-soft: var(--score-soft);
@@ -1276,13 +1276,13 @@ html[data-theme="dark"] {
   --chart-border: var(--score-border);
 }
 
-.analysis-content[data-analysis="score"] .chart-target-line.chart-zero-line {
+.analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
   stroke-width: 1.4;
   opacity: 0.72;
 }
 
-.analysis-content[data-analysis="score"] .chart-band {
+.analysis-content[data-analysis^="score"] .chart-band {
   opacity: 0.075;
 }
 
@@ -1301,19 +1301,19 @@ html[data-theme="dark"] {
   color: rgba(255, 255, 255, 0.72);
 }
 
-#snapshotDialog[data-analysis="score"] {
+#snapshotDialog[data-analysis^="score"] {
   --snap-color: var(--score-color);
   --snap-strong: var(--score-strong);
   --snap-soft: #effbf8;
   --snap-border: rgba(14, 159, 134, 0.22);
 }
 
-html[data-theme="dark"] #snapshotDialog[data-analysis="score"] {
+html[data-theme="dark"] #snapshotDialog[data-analysis^="score"] {
   --snap-soft: #122f2a;
   --snap-border: rgba(69, 205, 179, 0.27);
 }
 
-#snapshotDialog[data-analysis="score"] .snapshot-rate[data-qualified="false"] strong {
+#snapshotDialog[data-analysis^="score"] .snapshot-rate[data-qualified="false"] strong {
   color: var(--muted);
 }
 
@@ -1367,6 +1367,10 @@ html[data-theme="dark"] #snapshotDialog[data-analysis="score"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
+}
+
+.snapshot-score-stats[data-analysis="score2"] .snapshot-score-cells {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .snapshot-score-stat {

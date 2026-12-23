@@ -2,7 +2,7 @@
    The cache version is bumped together with the release version. */
 'use strict';
 
-const CACHE_NAME = 'dice-lab-ios-v1.4.3';
+const CACHE_NAME = 'dice-lab-ios-v1.5.0';
 const APP_SHELL = [
   './',
   './index.html',
