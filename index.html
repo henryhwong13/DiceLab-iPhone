@@ -415,17 +415,17 @@
             <div class="score-rules" id="scoreRules" aria-label="加减分规则">
               <div class="score-rule score-rule--gain">
                 <span class="score-rule-value">+1<small>分</small></span>
-                <span class="score-rule-copy"><strong>连续 2 次双数</strong><small>单独成段，前后都是单数</small></span>
+                <span class="score-rule-copy"><strong>连续 2 次双数</strong><small>前后都是单数，在随后单数处 +1</small></span>
               </div>
               <div class="score-rule score-rule--zero">
                 <span class="score-rule-value">0<small>分</small></span>
-                <span class="score-rule-copy"><strong>连续 3 次双数</strong><small>单独成段，不加不减</small></span>
+                <span class="score-rule-copy"><strong>连续 3 次双数</strong><small>紧接单数确认后，记一次 0 分</small></span>
               </div>
               <div class="score-rule score-rule--loss">
                 <span class="score-rule-value">−2<small>分</small></span>
-                <span class="score-rule-copy"><strong>连续 ≥ 4 次双数</strong><small>单独成段，每段只扣一次</small></span>
+                <span class="score-rule-copy"><strong>连续 ≥ 4 次双数</strong><small>第 4 次双数立即 −2，每段一次</small></span>
               </div>
-              <p class="score-rule-note">双数段在紧接着的单数出现时结算。连续 1 次双数、开头的双数段，以及结尾尚未被单数闭合的连续双数，都不加减分。</p>
+              <p class="score-rule-note">连续 2 次双数需前后都是单数，在后面的单数处结算 +1；连续 3 次双数在紧接的单数确认后记一次 0 分；连续双数一到第 4 次就立即扣 2 分并记一次，不必再等单数，同一段继续增加不重复扣分。连续 1 次双数，以及开头没有前置单数的 2 连双数，不加减分。</p>
             </div>
           </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>
@@ -596,7 +596,7 @@
       </div>
 
       <footer class="sheet-foot">
-        <span class="sheet-foot-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg><span id="snapshotDisclaimer">累计总分只在连续双数段结算时变化，达标不代表之后会持续达标。</span></span>
+        <span class="sheet-foot-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg><span id="snapshotDisclaimer">累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。</span></span>
         <button type="button" class="btn btn--primary btn--compact" id="snapshotCloseBtn">关闭回看</button>
       </footer>
     </div>

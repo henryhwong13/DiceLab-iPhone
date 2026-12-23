@@ -155,20 +155,21 @@
   }
 
   /**
-   * 加减分机制（只统计被单数从前后两侧包围的完整双数段）。
+   * 加减分机制（按每次投掷即时更新）。
    *
-   * 规则：
-   * - 单个双数段恰好 2 次：遇到紧接着的下一个单数时 +1 分；
-   * - 单个双数段恰好 3 次：不加不减；
-   * - 单个双数段 ≥ 4 次：遇到紧接着的下一个单数时 −2 分（每段只扣一次）；
-   * - 连续双数段只有 1 次、位于序列开头缺少前置单数、或位于当前前缀末尾
-   *   尚未被单数闭合时，均不加减分。
+   * 规则与结算时机：
+   * - 连续 2 次双数：后面紧接着出现单数、并且这段双数前面也是单数时，
+   *   在这个闭合单数处 +1 分；开头缺少前置单数的 2 连双数不算。
+   * - 连续 3 次双数：当后面紧接着的单数出现、确认这段恰好只有 3 次时，
+   *   记一次 0 分（不加不减）；开头紧接单数的 3 连双数同样计入。
+   * - 连续 ≥ 4 次双数：连续双数数到第 4 次的那一投立即 −2 分并记一次
+   *   −2 分次数；同一段继续延长到 5、6…次不会重复扣分，也不需要等后面的单数。
+   * - 连续 1 次双数、开头没有前置单数的 2 连双数：不加减分、不计次数。
    *
    * 返回值中 scores[i] 是看完前 i+1 次后的累计总分；deltas[i] 是第 i+1 次
-   * 结算带来的分数变化（通常为 0；结算单数处可能为 +1 或 −2）。
-   * plusCounts / zeroCounts / minusCounts 分别记录截至前 i+1 次已经结算的
-   * 「+1 分 / 0 分 / −2 分」连续双数段次数。0 分次数只统计规则中的连续 3 次
-   * 双数段；连续 1 次双数、开头或结尾未闭合的连续双数段不计入三种情况。
+   * 这一投带来的分数变化（−2 在恰好第 4 次双数处，+1 在 2 连双数的闭合单数处）。
+   * plusCounts / zeroCounts / minusCounts 分别记录截至前 i+1 次累计出现的
+   * 「+1 分 / 0 分 / −2 分」次数。
    */
   function buildScoreSeries(rolls) {
     const length = rolls.length;
@@ -190,22 +191,21 @@
           hasLeadingOdd = i > 0 && (rolls[i - 1] & 1) === RESULT.ODD;
         }
         evenRun += 1;
-      } else if (evenRun > 0) {
-        let delta = 0;
-        if (hasLeadingOdd) {
-          if (evenRun === 2) {
-            delta = 1;
-            plusTotal += 1;
-          } else if (evenRun === 3) {
-            zeroTotal += 1;
-          } else if (evenRun >= 4) {
-            delta = -2;
-            minusTotal += 1;
-          }
+        // 连续双数数到第 4 次就立即扣分；继续变成 5、6…次只算同一段。
+        if (evenRun === 4) {
+          score -= 2;
+          deltas[i] = -2;
+          minusTotal += 1;
         }
-        if (delta !== 0) {
-          score += delta;
-          deltas[i] = delta;
+      } else if (evenRun > 0) {
+        if (evenRun === 2 && hasLeadingOdd) {
+          // 只有被前后单数包围的 2 连双数，才在闭合单数处加 1 分。
+          score += 1;
+          deltas[i] = 1;
+          plusTotal += 1;
+        } else if (evenRun === 3) {
+          // 恰好 3 连双数在下一个单数确认后记一次 0 分；开头也计入。
+          zeroTotal += 1;
         }
         evenRun = 0;
         hasLeadingOdd = false;

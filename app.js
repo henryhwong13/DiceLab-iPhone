@@ -1597,7 +1597,7 @@
     svg.setAttribute(
       'aria-label',
       '累计总分轨迹图，横轴为投掷次数 1 到 ' + formatInt(N) + '，纵轴为累计总分；达标线为 ' +
-        Core.SCORE_TARGET + ' 分。双数段被单数包围并结算时改变总分，移动指针查看每次总分，点击轨迹可回看当时排列。'
+        Core.SCORE_TARGET + ' 分。连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分；移动指针查看每次总分，点击轨迹可回看当时排列。'
     );
     svg.innerHTML = parts.join('');
     state.chartWidth = Math.round(wrapWidth);
@@ -1948,7 +1948,7 @@
       els.snapshotRateLabel.textContent = '累计总分';
       els.snapshotRate.textContent = formatSignedScore(score);
       els.snapshotTarget.textContent = '达标线 ≥ 0 分';
-      els.snapshotDisclaimer.textContent = '累计总分只在连续双数段结算时变化，达标不代表之后会持续达标。';
+      els.snapshotDisclaimer.textContent = '累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。';
     } else {
       els.snapshotSubtitle.textContent = qualified
         ? '这次投掷后，' + label + '累计胜率达到 ' + formatPercent(rate) + '%，满足 ≥ ' + target + '% 的目标。'
