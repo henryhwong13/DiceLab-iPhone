@@ -70,6 +70,7 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></symbol>
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.2" y="4.5" width="17.6" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.2"/><circle cx="8.8" cy="8.8" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="8.8" r="1" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.2" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="15.2" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M7.8 12h4.4M10 9.8v4.4M14.5 12h2.2"/></symbol>
   </svg>
 
   <div class="app-window" id="appWindow">
@@ -374,11 +375,26 @@
         <section class="card analysis-card" aria-labelledby="analysisTitle">
           <header class="card-head analysis-head">
             <div class="analysis-heading">
-              <p class="eyebrow">TARGET ANALYSIS</p>
-              <h3 id="analysisTitle">胜率达标分析</h3>
-              <p class="card-sub">自定义目标胜率，定位累计胜率达到目标的每一次投掷。</p>
+              <p class="eyebrow" id="analysisEyebrow">SCORE ANALYSIS</p>
+              <h3 id="analysisTitle">加减分分析</h3>
+              <p class="card-sub" id="analysisSubtitle">固定加减分规则，定位累计总分 ≥ 0 分的每一次投掷。</p>
             </div>
-            <div class="analysis-controls">
+            <div class="analysis-tabs" id="analysisTabs" role="tablist" aria-label="分析类型">
+              <button type="button" class="analysis-tab is-active" id="analysisTabScore" role="tab" aria-selected="true"
+                      aria-controls="analysisContent" data-analysis-tab="score">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>加减分</strong><small>固定规则</small></span>
+              </button>
+              <button type="button" class="analysis-tab" id="analysisTabRate" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="rate" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>胜率达标</strong><small>自定义目标</small></span>
+              </button>
+            </div>
+          </header>
+
+          <div class="analysis-control-bar">
+            <div class="analysis-controls" id="rateControls" hidden>
               <div class="segmented" id="sideToggle" role="group" aria-label="选择分析对象">
                 <button type="button" class="segmented-btn is-active" data-side="1" aria-pressed="true">
                   <i class="mini-ring mini-ring--odd" aria-hidden="true"></i>单数胜率
@@ -396,7 +412,22 @@
                 </span>
               </label>
             </div>
-          </header>
+            <div class="score-rules" id="scoreRules" aria-label="加减分规则">
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>连续 2 次双数</strong><small>单独成段，前后都是单数</small></span>
+              </div>
+              <div class="score-rule score-rule--zero">
+                <span class="score-rule-value">0<small>分</small></span>
+                <span class="score-rule-copy"><strong>连续 3 次双数</strong><small>单独成段，不加不减</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−2<small>分</small></span>
+                <span class="score-rule-copy"><strong>连续 ≥ 4 次双数</strong><small>单独成段，每段只扣一次</small></span>
+              </div>
+              <p class="score-rule-note">双数段在紧接着的单数出现时结算。连续 1 次双数、开头的双数段，以及结尾尚未被单数闭合的连续双数，都不加减分。</p>
+            </div>
+          </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>
 
           <div class="empty-panel empty-panel--analysis" id="analysisEmpty" hidden>
@@ -405,30 +436,30 @@
               <svg viewBox="0 0 120 42" preserveAspectRatio="none"><path d="M2 32 18 27 32 30 47 21 62 24 76 15 92 19 118 9"/></svg>
             </div>
             <div>
-              <h4 id="analysisEmptyTitle">模拟之后，分析会出现在这里</h4>
-              <p id="analysisEmptyText">你会看到累计胜率轨迹与所有达标时刻，点击任一次数即可回看当时的排列。</p>
+              <h4 id="analysisEmptyTitle">模拟之后，加减分分析会出现在这里</h4>
+              <p id="analysisEmptyText">你会看到累计分数轨迹、加减分规则与所有达标时刻，点击任一次数即可回看当时的排列。</p>
             </div>
           </div>
 
-          <div class="analysis-content" id="analysisContent">
+          <div class="analysis-content" id="analysisContent" data-analysis="score">
             <div class="analysis-layout">
               <div class="chart-block">
                 <div class="block-head">
                   <div>
-                    <h4>累计胜率轨迹</h4>
-                    <p id="chartSubtitle">单数占比 · 横轴为投掷次数</p>
+                    <h4 id="chartTitle">累计总分轨迹</h4>
+                    <p id="chartSubtitle">累计总分 = 加分 − 扣分 · 横轴为投掷次数</p>
                   </div>
-                  <span class="target-badge" id="targetBadge">目标 ≥ 55.00%</span>
+                  <span class="target-badge" id="targetBadge">达标线 ≥ 0 分</span>
                 </div>
                 <div class="chart-wrap" id="chartWrap" data-side="1">
-                  <svg id="rateChart" class="rate-chart" viewBox="0 0 760 252" role="img" aria-label="累计胜率轨迹图"></svg>
+                  <svg id="rateChart" class="rate-chart" viewBox="0 0 760 252" role="img" aria-label="累计总分轨迹图"></svg>
                   <div class="chart-tooltip" id="chartTooltip" hidden></div>
                 </div>
                 <div class="chart-meta">
                   <div class="chart-legend">
-                    <span><i class="legend-line legend-line--rate" aria-hidden="true"></i>累计胜率</span>
-                    <span><i class="legend-line legend-line--target" aria-hidden="true"></i>目标线</span>
-                    <span><i class="legend-band" aria-hidden="true"></i>达标区间</span>
+                    <span><i class="legend-line legend-line--rate" aria-hidden="true"></i><span id="chartLegendValue">累计总分</span></span>
+                    <span><i class="legend-line legend-line--target" aria-hidden="true"></i><span id="chartLegendTarget">达标线 0 分</span></span>
+                    <span><i class="legend-band" aria-hidden="true"></i><span id="chartLegendBand">达标区间（≥ 0 分）</span></span>
                   </div>
                   <span class="chart-hint">移动查看 · 点击轨迹回看当时排列</span>
                 </div>
@@ -438,15 +469,15 @@
                 <div class="block-head moments-head">
                   <div>
                     <h4>达标时刻 <span class="count-pill" id="momentCount">0</span></h4>
-                    <p id="momentsSub">满足目标的投掷位置</p>
+                    <p id="momentsSub">累计总分 ≥ 0 分的每一个投掷位置</p>
                   </div>
                 </div>
                 <div class="mode-switch" id="modeToggle" role="group" aria-label="达标口径">
-                  <button type="button" class="mode-btn is-active" data-mode="all" aria-pressed="true" title="列出每一个累计胜率达到目标的投掷位置">全部达标</button>
-                  <button type="button" class="mode-btn" data-mode="new" aria-pressed="false" title="只列出由未达标转为达标的首次位置">突破时刻</button>
+                  <button type="button" class="mode-btn is-active" data-mode="all" aria-pressed="true" title="列出每一个累计总分 ≥ 0 分的投掷位置">全部达标</button>
+                  <button type="button" class="mode-btn" data-mode="new" aria-pressed="false" title="只列出累计总分由低于 0 分转为达到 0 分的位置">突破时刻</button>
                 </div>
                 <div class="moments-list" id="momentsList"></div>
-                <p class="moments-foot" id="momentsFoot">点击任一次数，回看当时的结果排列。</p>
+                <p class="moments-foot" id="momentsFoot">点击任一次数，回看当时前 n 次的结果排列。</p>
               </div>
             </div>
           </div>
@@ -548,7 +579,7 @@
       </div>
 
       <footer class="sheet-foot">
-        <span class="sheet-foot-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg>累计胜率会随投掷波动，达标不代表之后会持续达标。</span>
+        <span class="sheet-foot-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"></use></svg><span id="snapshotDisclaimer">累计总分只在连续双数段结算时变化，达标不代表之后会持续达标。</span></span>
         <button type="button" class="btn btn--primary btn--compact" id="snapshotCloseBtn">关闭回看</button>
       </footer>
     </div>

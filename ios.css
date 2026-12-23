@@ -1536,3 +1536,126 @@ html.ios-mode .toast {
     animation: none !important;
   }
 }
+
+/* ── iPhone analysis switcher and the fixed score-rule panel ─────────────── */
+
+html.ios-mode[data-ios-tab="analysis"] .analysis-head {
+  margin-bottom: 10px;
+}
+
+html.ios-mode .analysis-tabs {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  margin-top: 12px;
+  margin-left: 0;
+  padding: 3px;
+  border-color: transparent;
+  border-radius: 13px;
+  background: var(--ios-fill);
+  box-shadow: none;
+}
+
+html.ios-mode .analysis-tab {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: var(--ios-secondary);
+}
+
+html.ios-mode .analysis-tab.is-active {
+  background: var(--ios-segment-active);
+  color: var(--ios-label);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.16),
+    0 0 0 0.5px rgba(0, 0, 0, 0.045);
+}
+
+html.ios-mode .analysis-tab[data-analysis-tab="score"].is-active,
+html.ios-mode .analysis-tab[data-analysis-tab="rate"].is-active {
+  color: var(--ios-label);
+}
+
+html.ios-mode .analysis-tab-copy strong {
+  font-size: 12px;
+}
+
+html.ios-mode .analysis-tab-copy small {
+  color: var(--ios-tertiary);
+  font-size: 9px;
+}
+
+html.ios-mode .analysis-tab-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+}
+
+html.ios-mode .analysis-tab.is-active .analysis-tab-icon {
+  background: var(--ios-fill);
+}
+
+html.ios-mode .analysis-control-bar {
+  margin-bottom: 12px;
+}
+
+html.ios-mode .analysis-control-bar .analysis-controls {
+  margin-bottom: 0;
+}
+
+html.ios-mode .score-rules {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 12px;
+  border-color: var(--ios-separator);
+  border-radius: 18px;
+  background: var(--ios-card);
+  box-shadow: none;
+}
+
+html.ios-mode .score-rule {
+  flex: none;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  box-shadow: none;
+}
+
+html.ios-mode .score-rule-value {
+  min-width: 44px;
+  font-size: 17px;
+}
+
+html.ios-mode .score-rule--zero .score-rule-value {
+  background: var(--ios-fill);
+  color: var(--ios-label);
+}
+
+html.ios-mode .score-rule-copy strong {
+  color: var(--ios-label);
+  font-size: 12px;
+}
+
+html.ios-mode .score-rule-copy small {
+  color: var(--ios-secondary);
+  font-size: 9.5px;
+}
+
+html.ios-mode .score-rule-note {
+  color: var(--ios-secondary);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+html.ios-mode .analysis-content[data-analysis="score"] .chart-line {
+  filter: drop-shadow(0 4px 6px rgba(14, 159, 134, 0.16));
+}
+
+html.ios-mode .analysis-content[data-analysis="score"] .chart-target-line.chart-zero-line {
+  stroke: var(--score-strong);
+}

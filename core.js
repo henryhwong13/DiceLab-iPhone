@@ -14,6 +14,7 @@
     EVEN: 0,
     ODD: 1
   });
+  const SCORE_TARGET = 0;
 
   function assertInteger(value, name) {
     if (!Number.isInteger(value)) {
@@ -153,6 +154,84 @@
     return moments;
   }
 
+  /**
+   * 加减分机制（只统计被单数从前后两侧包围的完整双数段）。
+   *
+   * 规则：
+   * - 单个双数段恰好 2 次：遇到紧接着的下一个单数时 +1 分；
+   * - 单个双数段恰好 3 次：不加不减；
+   * - 单个双数段 ≥ 4 次：遇到紧接着的下一个单数时 −2 分（每段只扣一次）；
+   * - 连续双数段只有 1 次、位于序列开头缺少前置单数、或位于当前前缀末尾
+   *   尚未被单数闭合时，均不加减分。
+   *
+   * 返回值中 scores[i] 是看完前 i+1 次后的累计总分；deltas[i] 是第 i+1 次
+   * 结算带来的分数变化（通常为 0；结算单数处可能为 +1 或 −2）。
+   */
+  function buildScoreSeries(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    let score = 0;
+    let evenRun = 0;
+    let hasLeadingOdd = false;
+    for (let i = 0; i < length; i += 1) {
+      const isEven = (rolls[i] & 1) === RESULT.EVEN;
+      if (isEven) {
+        if (evenRun === 0) {
+          hasLeadingOdd = i > 0 && (rolls[i - 1] & 1) === RESULT.ODD;
+        }
+        evenRun += 1;
+      } else if (evenRun > 0) {
+        let delta = 0;
+        if (hasLeadingOdd) {
+          if (evenRun === 2) {
+            delta = 1;
+          } else if (evenRun >= 4) {
+            delta = -2;
+          }
+        }
+        if (delta !== 0) {
+          score += delta;
+          deltas[i] = delta;
+        }
+        evenRun = 0;
+        hasLeadingOdd = false;
+      }
+      scores[i] = score;
+    }
+    return { scores, deltas };
+  }
+
+  /**
+   * 返回累计总分 ≥ 0 的投掷位置。
+   * mode='all'：每一个总分 ≥ 0 的前缀位置；
+   * mode='new'：上一次总分低于 0、这一次结算后总分首次回到 ≥ 0 的位置
+   * （第 1 次初始总分为 0，也属于突破时刻）。
+   */
+  function findScoreMoments(scoreSeries, mode) {
+    const selectedMode = mode == null ? 'all' : mode;
+    if (selectedMode !== 'all' && selectedMode !== 'new') {
+      throw new RangeError('mode 只能是 all 或 new');
+    }
+    const scores = scoreSeries.scores;
+    const deltas = scoreSeries.deltas || new Int8Array(scores.length);
+    const moments = [];
+    let previousQualified = false;
+    for (let i = 0; i < scores.length; i += 1) {
+      const score = scores[i];
+      const isQualified = score >= SCORE_TARGET;
+      if (isQualified && (selectedMode === 'all' || !previousQualified)) {
+        moments.push({
+          roll: i + 1,
+          score,
+          delta: deltas[i] || 0
+        });
+      }
+      previousQualified = isQualified;
+    }
+    return moments;
+  }
+
   // 把前缀结果按列分组：每列 rows 次，从上到下读取，满列后向右开新列。
   function groupRolls(rolls, rows, limit) {
     assertInteger(rows, 'rows');
@@ -195,6 +274,7 @@
     MAX_ROLLS,
     QUICK_COUNTS,
     RESULT,
+    SCORE_TARGET,
     secureRandomBits,
     generateRolls,
     parseRollCount,
@@ -203,6 +283,8 @@
     qualifies,
     buildSeries,
     findMoments,
+    buildScoreSeries,
+    findScoreMoments,
     groupRolls,
     computeSummary
   });
