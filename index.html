@@ -390,6 +390,11 @@
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
                 <span class="analysis-tab-copy"><strong>加减分二</strong><small>规则二</small></span>
               </button>
+              <button type="button" class="analysis-tab" id="analysisTabFour" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="four" aria-label="四珠路专用" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>四珠路专用</strong><small>四格列判定</small></span>
+              </button>
               <button type="button" class="analysis-tab" id="analysisTabRate" role="tab" aria-selected="false"
                       aria-controls="analysisContent" data-analysis-tab="rate" tabindex="-1">
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"></use></svg></span>
@@ -443,6 +448,21 @@
               </div>
               <p class="score-rule-note">分析二的 +1 与分析一完全一致：只有单独且连续 2 次双数，并且前一位、后一位结果都是单数时，才在后面的单数处 +1。只要连续双数到达第 3 次，这一投就立即 −1 并记一次「出现-1分次数」，不必等后面的单数；同一段继续延长到第 4、5…次不重复扣分。连续 1 次双数、开头没有前置单数的 2 连双数，不加减分。</p>
             </div>
+            <div class="score-rules score-rules--four" id="fourRules" aria-label="四珠路专用规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，加 1 分</strong><small class="four-patterns">1101 · 0010 · 1011 · 0100 · 0111 · 1000</small></span>
+              </div>
+              <div class="score-rule score-rule--zero">
+                <span class="score-rule-value">0<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，不加不减</strong><small class="four-patterns">1111 · 0000 · 1110 · 0001</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−1<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现 2 个 1 和 2 个 0，减 1 分</strong><small class="four-patterns">1100 · 1010 · 1001 · 0110 · 0101 · 0011</small></span>
+              </div>
+              <p class="score-rule-note">四珠路专用只按四格排列的每一列判定：第 1–4 次为第 1 列、第 5–8 次为第 2 列……每列第 4 个结果出现时才结算一次；最后不足 4 次的尾列暂不计分、不计次数。红蓝互换不影响结果，单数记 1 或双数记 1 的分类相同。</p>
+            </div>
           </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>
 
@@ -470,6 +490,13 @@
                 <div class="chart-wrap" id="chartWrap" data-side="1">
                   <svg id="rateChart" class="rate-chart" viewBox="0 0 760 252" role="img" aria-label="累计总分轨迹图"></svg>
                   <div class="chart-tooltip" id="chartTooltip" hidden></div>
+                  <div class="chart-zoom" id="chartZoom" role="group" aria-label="轨迹放大缩小与平移">
+                    <button type="button" class="chart-zoom-btn" id="chartZoomOut" aria-label="缩小轨迹" title="缩小">−</button>
+                    <input class="chart-zoom-range" id="chartZoomRange" type="range" min="1" max="1" step="0.01" value="1" aria-label="拖动滑杆放大或缩小轨迹">
+                    <button type="button" class="chart-zoom-btn" id="chartZoomIn" aria-label="放大轨迹" title="放大">+</button>
+                    <span class="chart-zoom-readout" id="chartZoomReadout" aria-live="polite">全部</span>
+                    <button type="button" class="chart-zoom-reset" id="chartZoomReset" aria-label="重置轨迹缩放" title="重置缩放">重置</button>
+                  </div>
                 </div>
                 <div class="chart-meta">
                   <div class="chart-legend">
@@ -477,7 +504,7 @@
                     <span><i class="legend-line legend-line--target" aria-hidden="true"></i><span id="chartLegendTarget">达标线 0 分</span></span>
                     <span><i class="legend-band" aria-hidden="true"></i><span id="chartLegendBand">达标区间（≥ 0 分）</span></span>
                   </div>
-                  <span class="chart-hint">移动查看 · 点击轨迹回看当时排列</span>
+                  <span class="chart-hint">拖动平移 · 滑杆或双指缩放 · 点击回看</span>
                 </div>
               </div>
 

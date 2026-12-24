@@ -1575,6 +1575,7 @@ html.ios-mode .analysis-tab.is-active {
 }
 
 html.ios-mode .analysis-tab[data-analysis-tab^="score"].is-active,
+html.ios-mode .analysis-tab[data-analysis-tab="four"].is-active,
 html.ios-mode .analysis-tab[data-analysis-tab="rate"].is-active {
   color: var(--ios-label);
 }
@@ -1652,11 +1653,13 @@ html.ios-mode .score-rule-note {
   line-height: 1.65;
 }
 
-html.ios-mode .analysis-content[data-analysis^="score"] .chart-line {
+html.ios-mode .analysis-content[data-analysis^="score"] .chart-line,
+html.ios-mode .analysis-content[data-analysis="four"] .chart-line {
   filter: drop-shadow(0 4px 6px rgba(14, 159, 134, 0.16));
 }
 
-html.ios-mode .analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line {
+html.ios-mode .analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line,
+html.ios-mode .analysis-content[data-analysis="four"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
 }
 
@@ -1681,4 +1684,49 @@ html.ios-mode .snapshot-score-stat {
   border-color: var(--ios-separator);
   background: var(--ios-card);
   box-shadow: none;
+}
+
+html.ios-mode .analysis-tabs {
+  gap: 2px;
+}
+
+html.ios-mode .analysis-tab {
+  gap: 0;
+  padding: 6px 3px;
+}
+
+html.ios-mode .analysis-tab-icon {
+  display: none;
+}
+
+html.ios-mode .analysis-tab-copy {
+  align-items: center;
+  text-align: center;
+}
+
+html.ios-mode .analysis-tab-copy strong {
+  font-size: 11.5px;
+}
+
+html.ios-mode .analysis-tab-copy small {
+  font-size: 8.5px;
+}
+
+html.ios-mode .chart-zoom {
+  border-color: var(--ios-separator);
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+html.ios-mode[data-theme="dark"] .chart-zoom {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(44, 48, 58, 0.62);
+}
+
+html.ios-mode .chart-zoom-btn,
+html.ios-mode .chart-zoom-reset {
+  background: var(--ios-fill);
+  color: var(--ios-label);
 }

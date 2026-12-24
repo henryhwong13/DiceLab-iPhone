@@ -23,6 +23,11 @@
   const els = {};
   let toastTimer = 0;
   let chartResizeFrame = 0;
+  let chartViewFrame = 0;
+  const chartPointers = new Map();
+  let chartDrag = null;
+  let chartPinch = null;
+  let chartSuppressClickUntil = 0;
   let scrollButtonsFrame = 0;
   let exportDirectoryHandle = null;
   let exportDirPickBusy = false;
@@ -36,12 +41,15 @@
     series: null,
     scoreSeries: null,
     scoreSeries2: null,
+    fourScoreSeries: null,
     eventsAll: [],
     eventsNew: [],
     scoreEventsAll: [],
     scoreEventsNew: [],
     scoreEventsAll2: [],
     scoreEventsNew2: [],
+    fourScoreEventsAll: [],
+    fourScoreEventsNew: [],
     analysisMode: 'score',
     activeRoll: null,
     targetSide: 1,
@@ -56,15 +64,18 @@
     snapshotRows: 2,
     chartHoverRoll: null,
     chartWidth: 0,
-    chartGeom: null
+    chartGeom: null,
+    chartView: { start: 0, end: 1 }
   };
 
   function isScoreAnalysis(mode) {
-    return mode === 'score' || mode === 'score2';
+    return mode === 'score' || mode === 'score2' || mode === 'four';
   }
 
   function scoreSeriesFor(mode) {
-    return mode === 'score2' ? state.scoreSeries2 : state.scoreSeries;
+    if (mode === 'score2') return state.scoreSeries2;
+    if (mode === 'four') return state.fourScoreSeries;
+    return state.scoreSeries;
   }
 
   function activeScoreSeries() {
@@ -72,6 +83,9 @@
   }
 
   function scoreEventsFor(mode, selection) {
+    if (mode === 'four') {
+      return selection === 'new' ? state.fourScoreEventsNew : state.fourScoreEventsAll;
+    }
     if (mode === 'score2') {
       return selection === 'new' ? state.scoreEventsNew2 : state.scoreEventsAll2;
     }
@@ -311,6 +325,7 @@
       rateControls: byId('rateControls'),
       scoreRules: byId('scoreRules'),
       scoreRulesTwo: byId('scoreRulesTwo'),
+      fourRules: byId('fourRules'),
       analysisContent: byId('analysisContent'),
       sideToggle: byId('sideToggle'),
       modeToggle: byId('modeToggle'),
@@ -325,6 +340,12 @@
       chartWrap: byId('chartWrap'),
       rateChart: byId('rateChart'),
       chartTooltip: byId('chartTooltip'),
+      chartZoom: byId('chartZoom'),
+      chartZoomIn: byId('chartZoomIn'),
+      chartZoomOut: byId('chartZoomOut'),
+      chartZoomReset: byId('chartZoomReset'),
+      chartZoomRange: byId('chartZoomRange'),
+      chartZoomReadout: byId('chartZoomReadout'),
       momentCount: byId('momentCount'),
       momentsSub: byId('momentsSub'),
       momentsList: byId('momentsList'),
@@ -799,13 +820,15 @@
   // ── simulation ──────────────────────────────────────────────────────────
 
   function recomputeEvents() {
-    if (!state.series || !state.scoreSeries || !state.scoreSeries2) {
+    if (!state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries) {
       state.eventsAll = [];
       state.eventsNew = [];
       state.scoreEventsAll = [];
       state.scoreEventsNew = [];
       state.scoreEventsAll2 = [];
       state.scoreEventsNew2 = [];
+      state.fourScoreEventsAll = [];
+      state.fourScoreEventsNew = [];
       return;
     }
     state.eventsAll = Core.findMoments(state.series, state.targetBp, 'all');
@@ -814,6 +837,8 @@
     state.scoreEventsNew = Core.findScoreMoments(state.scoreSeries, 'new');
     state.scoreEventsAll2 = Core.findScoreMoments(state.scoreSeries2, 'all');
     state.scoreEventsNew2 = Core.findScoreMoments(state.scoreSeries2, 'new');
+    state.fourScoreEventsAll = Core.findScoreMoments(state.fourScoreSeries, 'all');
+    state.fourScoreEventsNew = Core.findScoreMoments(state.fourScoreSeries, 'new');
   }
 
   function rebuildSeries() {
@@ -821,10 +846,12 @@
       state.series = Core.buildSeries(state.rolls, state.targetSide);
       state.scoreSeries = Core.buildScoreSeries(state.rolls);
       state.scoreSeries2 = Core.buildScoreSeriesTwo(state.rolls);
+      state.fourScoreSeries = Core.buildFourScoreSeries(state.rolls);
     } else {
       state.series = null;
       state.scoreSeries = null;
       state.scoreSeries2 = null;
+      state.fourScoreSeries = null;
     }
     recomputeEvents();
   }
@@ -886,12 +913,16 @@
     state.series = null;
     state.scoreSeries = null;
     state.scoreSeries2 = null;
+    state.fourScoreSeries = null;
     state.eventsAll = [];
     state.eventsNew = [];
     state.scoreEventsAll = [];
     state.scoreEventsNew = [];
     state.scoreEventsAll2 = [];
     state.scoreEventsNew2 = [];
+    state.fourScoreEventsAll = [];
+    state.fourScoreEventsNew = [];
+    resetChartView();
     state.activeRoll = null;
     state.runNumber = 0;
     state.currentHistoryId = null;
@@ -1021,11 +1052,12 @@
     const isScore = isScoreAnalysis(state.analysisMode);
     const isScore1 = state.analysisMode === 'score';
     const isScore2 = state.analysisMode === 'score2';
+    const isFour = state.analysisMode === 'four';
     els.analysisEmpty.hidden = data;
     if (!data) {
       const hasHistory = simulationHistory.length > 0;
       if (isScore) {
-        els.analysisEmptyTitle.textContent = hasHistory ? '选择一组历史结果，或开始新的模拟' : '模拟之后，加减分分析会出现在这里';
+        els.analysisEmptyTitle.textContent = hasHistory ? '选择一组历史结果，或开始新的模拟' : '模拟之后，' + (isFour ? '四珠路专用' : '加减分分析') + '会出现在这里';
         els.analysisEmptyText.textContent = hasHistory
           ? '点击上方「模拟历史」中的任意一组，累计分数轨迹与达标时刻会重新显示在这里。'
           : '你会看到累计分数轨迹、加减分规则与所有达标时刻，点击任一次数即可回看当时的排列。';
@@ -1046,16 +1078,19 @@
       button.setAttribute('aria-selected', String(active));
       button.tabIndex = active ? 0 : -1;
     });
-    els.analysisEyebrow.textContent = isScore2 ? 'SCORE ANALYSIS 02' : isScore1 ? 'SCORE ANALYSIS 01' : 'TARGET ANALYSIS';
-    els.analysisTitle.textContent = isScore2 ? '加减分分析二' : isScore1 ? '加减分分析一' : '胜率达标分析';
-    els.analysisSubtitle.textContent = isScore2
-      ? '固定规则二（2 连 +1、≥3 连 −1），定位累计总分 ≥ 0 分的每一次投掷。'
-      : isScore1
-        ? '固定规则一（2 连 +1、3 连 0、≥4 连 −2），定位累计总分 ≥ 0 分的每一次投掷。'
-        : '自定义目标胜率，定位累计胜率达到目标的每一次投掷。';
+    els.analysisEyebrow.textContent = isFour ? 'FOUR-BEAD ROAD' : isScore2 ? 'SCORE ANALYSIS 02' : isScore1 ? 'SCORE ANALYSIS 01' : 'TARGET ANALYSIS';
+    els.analysisTitle.textContent = isFour ? '四珠路专用' : isScore2 ? '加减分分析二' : isScore1 ? '加减分分析一' : '胜率达标分析';
+    els.analysisSubtitle.textContent = isFour
+      ? '只按四格排列的每一列判定 +1 / 0 / −1 三种四格图案，定位累计总分 ≥ 0 分的每一次投掷。'
+      : isScore2
+        ? '固定规则二（2 连 +1、≥3 连 −1），定位累计总分 ≥ 0 分的每一次投掷。'
+        : isScore1
+          ? '固定规则一（2 连 +1、3 连 0、≥4 连 −2），定位累计总分 ≥ 0 分的每一次投掷。'
+          : '自定义目标胜率，定位累计胜率达到目标的每一次投掷。';
     els.rateControls.hidden = isScore;
     els.scoreRules.hidden = !isScore1;
     els.scoreRulesTwo.hidden = !isScore2;
+    els.fourRules.hidden = !isFour;
     els.chartTitle.textContent = isScore ? '累计总分轨迹' : '累计胜率轨迹';
     els.targetBadge.textContent = isScore ? '达标线 ≥ 0 分' : '目标 ≥ ' + targetText() + '%';
     els.chartSubtitle.textContent = isScore
@@ -1179,7 +1214,7 @@
   }
 
   function setAnalysisMode(mode) {
-    const next = mode === 'rate' ? 'rate' : mode === 'score2' ? 'score2' : 'score';
+    const next = mode === 'rate' ? 'rate' : mode === 'score2' ? 'score2' : mode === 'four' ? 'four' : 'score';
     if (state.analysisMode === next) {
       return;
     }
@@ -1187,6 +1222,7 @@
     state.activeRoll = null;
     state.chartHoverRoll = null;
     state.chartWidth = 0;
+    resetChartView();
     hideChartHover();
     if (hasData()) {
       refreshAnalysis();
@@ -1216,16 +1252,128 @@
     state.chartHoverRoll = null;
   }
 
+  function chartMaxZoom() {
+    const n = state.rolls ? state.rolls.length : 0;
+    if (n < 12) {
+      return 1;
+    }
+    return Math.min(256, (n - 1) / 8);
+  }
+
+  function chartZoom() {
+    return 1 / Math.max(0.000001, state.chartView.end - state.chartView.start);
+  }
+
+  function resetChartView() {
+    state.chartView = { start: 0, end: 1 };
+  }
+
+  function scheduleChartViewRender() {
+    if (chartViewFrame) {
+      return;
+    }
+    chartViewFrame = window.requestAnimationFrame(function () {
+      chartViewFrame = 0;
+      renderChart();
+    });
+  }
+
+  function setChartView(start, end) {
+    const minSpan = 1 / chartMaxZoom();
+    const span = Math.max(minSpan, Math.min(1, end - start));
+    const boundedStart = Math.max(0, Math.min(1 - span, start));
+    state.chartView = { start: boundedStart, end: boundedStart + span };
+    scheduleChartViewRender();
+  }
+
+  function setChartZoom(zoom, anchorT) {
+    const nextZoom = Math.max(1, Math.min(chartMaxZoom(), zoom));
+    const span = 1 / nextZoom;
+    const current = state.chartView;
+    const currentSpan = current.end - current.start;
+    const anchor = anchorT == null ? current.start + currentSpan / 2 : Math.max(current.start, Math.min(current.end, anchorT));
+    const relative = currentSpan > 0 ? (anchor - current.start) / currentSpan : 0.5;
+    setChartView(anchor - relative * span, anchor - relative * span + span);
+  }
+
+  function chartXFromGeom(geom, roll) {
+    const t = geom.N <= 1 ? 0.5 : (roll - 1) / (geom.N - 1);
+    return geom.left + ((t - geom.viewStart) / (geom.viewEnd - geom.viewStart)) * geom.plotW;
+  }
+
+  function chartRollFromClientX(clientX, view) {
+    const geom = state.chartGeom;
+    if (!geom) {
+      return null;
+    }
+    const rect = els.rateChart.getBoundingClientRect();
+    if (!rect.width) {
+      return null;
+    }
+    const svgX = (clientX - rect.left) * (geom.width / rect.width);
+    const fraction = Math.max(0, Math.min(1, (svgX - geom.left) / geom.plotW));
+    return view.start + fraction * (view.end - view.start);
+  }
+
+  function chartXTickRolls(N) {
+    if (N <= 1) {
+      return [1];
+    }
+    const view = state.chartView;
+    const first = Math.round(view.start * (N - 1)) + 1;
+    const last = Math.round(view.end * (N - 1)) + 1;
+    const seen = {};
+    const ticks = [];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (fraction) {
+      const n = Math.round(first + fraction * (last - first));
+      if (!seen[n]) {
+        seen[n] = true;
+        ticks.push(n);
+      }
+    });
+    return ticks;
+  }
+
+  function syncChartZoomControls() {
+    const data = hasData() && Boolean(state.rolls);
+    els.chartZoom.hidden = !data;
+    if (!data) {
+      return;
+    }
+    const N = state.rolls.length;
+    const maxZoom = chartMaxZoom();
+    const zoom = chartZoom();
+    els.chartZoomRange.min = '1';
+    els.chartZoomRange.max = String(maxZoom);
+    els.chartZoomRange.step = '0.01';
+    els.chartZoomRange.value = String(Math.max(1, Math.min(maxZoom, zoom)));
+    els.chartZoomRange.disabled = maxZoom <= 1.0001;
+    els.chartZoomIn.disabled = zoom >= maxZoom - 0.001;
+    els.chartZoomOut.disabled = zoom <= 1.001;
+    els.chartZoomReset.disabled = zoom <= 1.001;
+    const first = Math.max(1, Math.min(N, Math.round(state.chartView.start * (N - 1)) + 1));
+    const last = Math.max(first, Math.min(N, Math.round(state.chartView.end * (N - 1)) + 1));
+    els.chartZoomReadout.textContent = zoom <= 1.001 ? '全部' : formatInt(first) + '–' + formatInt(last) + ' 次';
+    els.chartZoomRange.setAttribute(
+      'aria-valuetext',
+      zoom <= 1.001
+        ? '当前显示全部 ' + formatInt(N) + ' 次'
+        : '当前显示第 ' + formatInt(first) + ' 至 ' + formatInt(last) + ' 次，共 ' + formatInt(N) + ' 次，放大 ' + (zoom).toFixed(1) + ' 倍'
+    );
+  }
+
   function renderChart() {
-    if (!hasData() || !state.series || !state.scoreSeries || !state.scoreSeries2) {
+    if (!hasData() || !state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries) {
       hideChartHover();
+      syncChartZoomControls();
       return;
     }
     if (isScoreAnalysis(state.analysisMode)) {
       renderScoreChart();
-      return;
+    } else {
+      renderRateChart();
     }
-    renderRateChart();
+    syncChartZoomControls();
   }
 
   function renderRateChart() {
@@ -1238,11 +1386,11 @@
     const wrapWidth = els.chartWrap.clientWidth;
     const W = Math.max(260, Math.round(wrapWidth > 0 ? wrapWidth : 620));
     const compact = W < 480;
-    const H = compact ? 232 : 252;
+    const H = compact ? 256 : 276;
     const margin = {
       left: compact ? 38 : 44,
       right: compact ? 12 : 16,
-      top: 20,
+      top: 44,
       bottom: compact ? 31 : 33
     };
     const plotW = W - margin.left - margin.right;
@@ -1251,6 +1399,8 @@
     const N = state.rolls.length;
     const rates = state.series.rates;
     const targetPct = state.targetBp / 100;
+    const view = state.chartView;
+    const fullSpan = Math.max(0, N - 1);
 
     let low = Infinity;
     let high = -Infinity;
@@ -1274,7 +1424,8 @@
     const step = range <= 20 ? 5 : range <= 60 ? 10 : range <= 80 ? 20 : 25;
 
     function xAt(n) {
-      return N === 1 ? margin.left + plotW / 2 : margin.left + ((n - 1) / (N - 1)) * plotW;
+      const t = N <= 1 ? 0.5 : (n - 1) / (N - 1);
+      return margin.left + ((t - view.start) / (view.end - view.start)) * plotW;
     }
 
     function yAt(rate) {
@@ -1282,6 +1433,10 @@
     }
 
     const parts = [];
+    parts.push(
+      '<defs><clipPath id="chartPlotClip"><rect x="' + margin.left + '" y="' + margin.top + '" width="' + plotW +
+        '" height="' + plotH + '"/></clipPath></defs>'
+    );
     parts.push('<g aria-hidden="true">');
 
     // Background bands: every uninterrupted run where the target is met.
@@ -1300,6 +1455,11 @@
     for (let i = 0; i < bands.length; i += 1) {
       const start = bands[i][0];
       const end = bands[i][1];
+      const firstVisible = view.start * fullSpan + 1;
+      const lastVisible = view.end * fullSpan + 1;
+      if (end < firstVisible - 0.001 || start > lastVisible + 0.001) {
+        continue;
+      }
       if (N === 1) {
         parts.push(
           '<rect class="chart-band" x="' + margin.left + '" y="' + margin.top + '" width="' + plotW +
@@ -1308,6 +1468,9 @@
       } else {
         const x1 = Math.max(margin.left, xAt(start) - 1.5);
         const x2 = Math.min(margin.left + plotW, xAt(end) + 1.5);
+        if (x2 <= x1) {
+          continue;
+        }
         parts.push(
           '<rect class="chart-band" x="' + x1.toFixed(2) + '" y="' + margin.top + '" width="' +
             Math.max(1.5, x2 - x1).toFixed(2) + '" height="' + plotH + '"/>'
@@ -1349,22 +1512,29 @@
         '" text-anchor="end">目标 ' + targetPct.toFixed(2) + '%</text>'
     );
 
-    // Polyline (area + stroke).
-    const points = new Array(N);
-    for (let i = 0; i < N; i += 1) {
-      points[i] = xAt(i + 1).toFixed(2) + ',' + yAt(rates[i]).toFixed(2);
+    // Polyline (area + stroke), clipped to the visible roll range.
+    const firstIndex = N > 1 ? Math.max(0, Math.floor(view.start * fullSpan) - 1) : 0;
+    const lastIndex = N > 1 ? Math.min(N - 1, Math.ceil(view.end * fullSpan) + 1) : 0;
+    const points = [];
+    for (let i = firstIndex; i <= lastIndex; i += 1) {
+      points.push(xAt(i + 1).toFixed(2) + ',' + yAt(rates[i]).toFixed(2));
     }
+    parts.push('<g clip-path="url(#chartPlotClip)">');
     if (N > 1) {
       parts.push(
-        '<path class="chart-area" d="M' + xAt(1).toFixed(2) + ',' + bottom.toFixed(2) + ' L' +
-          points.join(' L') + ' L' + xAt(N).toFixed(2) + ',' + bottom.toFixed(2) + ' Z"/>'
+        '<path class="chart-area" d="M' + xAt(firstIndex + 1).toFixed(2) + ',' + bottom.toFixed(2) + ' L' +
+          points.join(' L') + ' L' + xAt(lastIndex + 1).toFixed(2) + ',' + bottom.toFixed(2) + ' Z"/>'
       );
       parts.push('<path class="chart-line" d="M' + points.join(' L') + '"/>');
       if (state.eventsNew.length <= 220) {
         for (let i = 0; i < state.eventsNew.length; i += 1) {
           const event = state.eventsNew[i];
+          const xx = xAt(event.roll);
+          if (xx < margin.left - 4 || xx > margin.left + plotW + 4) {
+            continue;
+          }
           parts.push(
-            '<circle class="chart-dot" cx="' + xAt(event.roll).toFixed(2) + '" cy="' +
+            '<circle class="chart-dot" cx="' + xx.toFixed(2) + '" cy="' +
               yAt(event.rate).toFixed(2) + '" r="2.9"/>'
           );
         }
@@ -1375,22 +1545,19 @@
           '" r="4"/>'
       );
     }
+    if (state.activeRoll && state.activeRoll >= 1 && state.activeRoll <= N) {
+      const xx = xAt(state.activeRoll).toFixed(2);
+      const yy = yAt(rates[state.activeRoll - 1]).toFixed(2);
+      parts.push(
+        '<line class="chart-active-line" x1="' + xx + '" x2="' + xx + '" y1="' + margin.top + '" y2="' +
+          bottom.toFixed(2) + '"/>'
+      );
+      parts.push('<circle class="chart-active-dot" cx="' + xx + '" cy="' + yy + '" r="4.3"/>');
+    }
+    parts.push('</g>');
 
     // X-axis ticks.
-    let xTicks;
-    if (N === 1) {
-      xTicks = [1];
-    } else {
-      const seen = {};
-      xTicks = [];
-      [0, 0.25, 0.5, 0.75, 1].forEach(function (fraction) {
-        const n = 1 + Math.round(fraction * (N - 1));
-        if (!seen[n]) {
-          seen[n] = true;
-          xTicks.push(n);
-        }
-      });
-    }
+    const xTicks = chartXTickRolls(N);
     for (let i = 0; i < xTicks.length; i += 1) {
       const n = xTicks[i];
       let anchor = 'middle';
@@ -1400,17 +1567,6 @@
         '<text class="chart-tick" x="' + xAt(n).toFixed(2) + '" y="' + (H - 9) +
           '" text-anchor="' + anchor + '">' + formatInt(n) + '</text>'
       );
-    }
-
-    // The roll currently open in the snapshot / selected through a chip.
-    if (state.activeRoll && state.activeRoll >= 1 && state.activeRoll <= N) {
-      const xx = xAt(state.activeRoll).toFixed(2);
-      const yy = yAt(rates[state.activeRoll - 1]).toFixed(2);
-      parts.push(
-        '<line class="chart-active-line" x1="' + xx + '" x2="' + xx + '" y1="' + margin.top + '" y2="' +
-          bottom.toFixed(2) + '"/>'
-      );
-      parts.push('<circle class="chart-active-dot" cx="' + xx + '" cy="' + yy + '" r="4.3"/>');
     }
 
     parts.push('</g>');
@@ -1439,7 +1595,9 @@
       plotH: plotH,
       yMin: yMin,
       yMax: yMax,
-      N: N
+      N: N,
+      viewStart: view.start,
+      viewEnd: view.end
     };
   }
 
@@ -1467,11 +1625,11 @@
     const wrapWidth = els.chartWrap.clientWidth;
     const W = Math.max(260, Math.round(wrapWidth > 0 ? wrapWidth : 620));
     const compact = W < 480;
-    const H = compact ? 232 : 252;
+    const H = compact ? 256 : 276;
     const margin = {
       left: compact ? 46 : 52,
       right: compact ? 12 : 16,
-      top: 20,
+      top: 44,
       bottom: compact ? 31 : 33
     };
     const plotW = W - margin.left - margin.right;
@@ -1479,6 +1637,8 @@
     const bottom = margin.top + plotH;
     const values = scoreSeries.scores;
     const N = values.length;
+    const view = state.chartView;
+    const fullSpan = Math.max(0, N - 1);
 
     let low = Infinity;
     let high = -Infinity;
@@ -1507,7 +1667,8 @@
     const range = yMax - yMin;
 
     function xAt(n) {
-      return N === 1 ? margin.left + plotW / 2 : margin.left + ((n - 1) / (N - 1)) * plotW;
+      const t = N <= 1 ? 0.5 : (n - 1) / (N - 1);
+      return margin.left + ((t - view.start) / (view.end - view.start)) * plotW;
     }
 
     function yAt(score) {
@@ -1515,6 +1676,10 @@
     }
 
     const parts = [];
+    parts.push(
+      '<defs><clipPath id="chartPlotClip"><rect x="' + margin.left + '" y="' + margin.top + '" width="' + plotW +
+        '" height="' + plotH + '"/></clipPath></defs>'
+    );
     parts.push('<g aria-hidden="true">');
 
     // Highlight every contiguous interval where the total score is >= 0.
@@ -1531,11 +1696,19 @@
     for (let i = 0; i < bands.length; i += 1) {
       const start = bands[i][0];
       const end = bands[i][1];
+      const firstVisible = view.start * fullSpan + 1;
+      const lastVisible = view.end * fullSpan + 1;
+      if (end < firstVisible - 0.001 || start > lastVisible + 0.001) {
+        continue;
+      }
       if (N === 1) {
         parts.push('<rect class="chart-band" x="' + margin.left + '" y="' + margin.top + '" width="' + plotW + '" height="' + plotH + '"/>');
       } else {
         const x1 = Math.max(margin.left, xAt(start) - 1.5);
         const x2 = Math.min(margin.left + plotW, xAt(end) + 1.5);
+        if (x2 <= x1) {
+          continue;
+        }
         parts.push(
           '<rect class="chart-band" x="' + x1.toFixed(2) + '" y="' + margin.top + '" width="' +
             Math.max(1.5, x2 - x1).toFixed(2) + '" height="' + plotH + '"/>'
@@ -1568,21 +1741,28 @@
         '" text-anchor="end">达标线 0 分</text>'
     );
 
-    const points = new Array(N);
-    for (let i = 0; i < N; i += 1) {
-      points[i] = xAt(i + 1).toFixed(2) + ',' + yAt(values[i]).toFixed(2);
+    const firstIndex = N > 1 ? Math.max(0, Math.floor(view.start * fullSpan) - 1) : 0;
+    const lastIndex = N > 1 ? Math.min(N - 1, Math.ceil(view.end * fullSpan) + 1) : 0;
+    const points = [];
+    for (let i = firstIndex; i <= lastIndex; i += 1) {
+      points.push(xAt(i + 1).toFixed(2) + ',' + yAt(values[i]).toFixed(2));
     }
+    parts.push('<g clip-path="url(#chartPlotClip)">');
     if (N > 1) {
       parts.push(
-        '<path class="chart-area" d="M' + xAt(1).toFixed(2) + ',' + bottom.toFixed(2) + ' L' +
-          points.join(' L') + ' L' + xAt(N).toFixed(2) + ',' + bottom.toFixed(2) + ' Z"/>'
+        '<path class="chart-area" d="M' + xAt(firstIndex + 1).toFixed(2) + ',' + bottom.toFixed(2) + ' L' +
+          points.join(' L') + ' L' + xAt(lastIndex + 1).toFixed(2) + ',' + bottom.toFixed(2) + ' Z"/>'
       );
       parts.push('<path class="chart-line" d="M' + points.join(' L') + '"/>');
       if (scoreEventsNew.length <= 220) {
         for (let i = 0; i < scoreEventsNew.length; i += 1) {
           const event = scoreEventsNew[i];
+          const xx = xAt(event.roll);
+          if (xx < margin.left - 4 || xx > margin.left + plotW + 4) {
+            continue;
+          }
           parts.push(
-            '<circle class="chart-dot chart-score-dot" cx="' + xAt(event.roll).toFixed(2) + '" cy="' +
+            '<circle class="chart-dot chart-score-dot" cx="' + xx.toFixed(2) + '" cy="' +
               yAt(event.score).toFixed(2) + '" r="2.9"/>'
           );
         }
@@ -1593,21 +1773,18 @@
           '" r="4"/>'
       );
     }
-
-    let xTicks;
-    if (N === 1) {
-      xTicks = [1];
-    } else {
-      const seen = {};
-      xTicks = [];
-      [0, 0.25, 0.5, 0.75, 1].forEach(function (fraction) {
-        const n = 1 + Math.round(fraction * (N - 1));
-        if (!seen[n]) {
-          seen[n] = true;
-          xTicks.push(n);
-        }
-      });
+    if (state.activeRoll && state.activeRoll >= 1 && state.activeRoll <= N) {
+      const xx = xAt(state.activeRoll).toFixed(2);
+      const yy = yAt(values[state.activeRoll - 1]).toFixed(2);
+      parts.push(
+        '<line class="chart-active-line" x1="' + xx + '" x2="' + xx + '" y1="' + margin.top + '" y2="' +
+          bottom.toFixed(2) + '"/>'
+      );
+      parts.push('<circle class="chart-active-dot" cx="' + xx + '" cy="' + yy + '" r="4.3"/>');
     }
+    parts.push('</g>');
+
+    const xTicks = chartXTickRolls(N);
     for (let i = 0; i < xTicks.length; i += 1) {
       const n = xTicks[i];
       let anchor = 'middle';
@@ -1619,16 +1796,6 @@
       );
     }
 
-    if (state.activeRoll && state.activeRoll >= 1 && state.activeRoll <= N) {
-      const xx = xAt(state.activeRoll).toFixed(2);
-      const yy = yAt(values[state.activeRoll - 1]).toFixed(2);
-      parts.push(
-        '<line class="chart-active-line" x1="' + xx + '" x2="' + xx + '" y1="' + margin.top + '" y2="' +
-          bottom.toFixed(2) + '"/>'
-      );
-      parts.push('<circle class="chart-active-dot" cx="' + xx + '" cy="' + yy + '" r="4.3"/>');
-    }
-
     parts.push('</g>');
     parts.push(
       '<line id="chartHoverLine" class="chart-hover-line" x1="0" y1="0" x2="0" y2="0" hidden/>' +
@@ -1637,9 +1804,11 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', String(W));
     svg.setAttribute('height', String(H));
-    const scoreRuleDescription = state.analysisMode === 'score2'
-      ? '连续 2 次双数需前后都是单数，在随后单数处 +1 分；连续双数到第 3 次立即 −1 分，同一段不重复扣分。'
-      : '连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分。';
+    const scoreRuleDescription = state.analysisMode === 'four'
+      ? '四珠路专用按四格排列的每一列判定，每列第 4 个结果出现时结算：1101、0010、1011、0100、0111、1000 加 1 分；1111、0000、1110、0001 记 0 分；2 个 1 和 2 个 0 减 1 分。'
+      : state.analysisMode === 'score2'
+        ? '连续 2 次双数需前后都是单数，在随后单数处 +1 分；连续双数到第 3 次立即 −1 分，同一段不重复扣分。'
+        : '连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分。';
     svg.setAttribute(
       'aria-label',
       '累计总分轨迹图，横轴为投掷次数 1 到 ' + formatInt(N) + '，纵轴为累计总分；达标线为 ' +
@@ -1656,7 +1825,9 @@
       plotH: plotH,
       yMin: yMin,
       yMax: yMax,
-      N: N
+      N: N,
+      viewStart: view.start,
+      viewEnd: view.end
     };
   }
 
@@ -1684,7 +1855,9 @@
       index = 1;
     } else {
       const clampedX = Math.max(geom.left, Math.min(geom.left + geom.plotW, x));
-      index = Math.round(((clampedX - geom.left) / geom.plotW) * (geom.N - 1)) + 1;
+      const fraction = (clampedX - geom.left) / geom.plotW;
+      const t = geom.viewStart + fraction * (geom.viewEnd - geom.viewStart);
+      index = Math.round(t * (geom.N - 1)) + 1;
     }
     return Math.max(1, Math.min(geom.N, index));
   }
@@ -1701,7 +1874,7 @@
     const n = Math.max(1, Math.min(geom.N, roll));
     const wins = state.series.wins[n];
     const rate = state.series.rates[n - 1];
-    const x = geom.N === 1 ? geom.left + geom.plotW / 2 : geom.left + ((n - 1) / (geom.N - 1)) * geom.plotW;
+    const x = chartXFromGeom(geom, n);
     const y = geom.top + ((geom.yMax - rate) / (geom.yMax - geom.yMin)) * geom.plotH;
     const hoverLine = els.rateChart.querySelector('#chartHoverLine');
     const hoverDot = els.rateChart.querySelector('#chartHoverDot');
@@ -1753,7 +1926,7 @@
     const n = Math.max(1, Math.min(geom.N, roll));
     const value = scoreSeries.scores[n - 1];
     const delta = scoreSeries.deltas[n - 1] || 0;
-    const x = geom.N === 1 ? geom.left + geom.plotW / 2 : geom.left + ((n - 1) / (geom.N - 1)) * geom.plotW;
+    const x = chartXFromGeom(geom, n);
     const y = geom.top + ((geom.yMax - value) / (geom.yMax - geom.yMin)) * geom.plotH;
     const hoverLine = els.rateChart.querySelector('#chartHoverLine');
     const hoverDot = els.rateChart.querySelector('#chartHoverDot');
@@ -1800,6 +1973,7 @@
   // ── full/partial render orchestration ───────────────────────────────────
 
   function renderFull() {
+    resetChartView();
     if (hasData()) {
       state.summary = Core.computeSummary(state.rolls);
       rebuildSeries();
@@ -1808,12 +1982,15 @@
       state.series = null;
       state.scoreSeries = null;
       state.scoreSeries2 = null;
+      state.fourScoreSeries = null;
       state.eventsAll = [];
       state.eventsNew = [];
       state.scoreEventsAll = [];
       state.scoreEventsNew = [];
       state.scoreEventsAll2 = [];
       state.scoreEventsNew2 = [];
+      state.fourScoreEventsAll = [];
+      state.fourScoreEventsNew = [];
     }
     renderHeader();
     renderStats();
@@ -1978,6 +2155,7 @@
     state.snapshotRoll = roll;
     const isScore = isScoreAnalysis(state.snapshotMode);
     const isScoreTwo = state.snapshotMode === 'score2';
+    const isFour = state.snapshotMode === 'four';
     const scoreSeries = isScore ? scoreSeriesFor(state.snapshotMode) : state.scoreSeries;
     const summary = Core.computeSummary(state.rolls, roll);
     const side = state.targetSide;
@@ -2000,9 +2178,11 @@
       els.snapshotRateLabel.textContent = '累计总分';
       els.snapshotRate.textContent = formatSignedScore(score);
       els.snapshotTarget.textContent = '达标线 ≥ 0 分';
-      els.snapshotDisclaimer.textContent = isScoreTwo
-        ? '累计总分在 +1 分结算或连续双数达到 3 次时变化，达标不代表之后会持续达标。'
-        : '累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。';
+      els.snapshotDisclaimer.textContent = isFour
+        ? '四珠路专用在每个完整四格列的第 4 个结果出现时结算，达标不代表之后会持续达标。'
+        : isScoreTwo
+          ? '累计总分在 +1 分结算或连续双数达到 3 次时变化，达标不代表之后会持续达标。'
+          : '累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。';
     } else {
       els.snapshotSubtitle.textContent = qualified
         ? '这次投掷后，' + label + '累计胜率达到 ' + formatPercent(rate) + '%，满足 ≥ ' + target + '% 的目标。'
@@ -2022,18 +2202,19 @@
     const plusCount = scoreSeries ? scoreSeries.plusCounts[roll - 1] || 0 : 0;
     const zeroCount = !isScoreTwo && scoreSeries ? scoreSeries.zeroCounts[roll - 1] || 0 : 0;
     const minusCount = scoreSeries
-      ? (isScoreTwo ? scoreSeries.minusOneCounts[roll - 1] || 0 : scoreSeries.minusCounts[roll - 1] || 0)
+      ? (isScoreTwo || isFour ? scoreSeries.minusOneCounts[roll - 1] || 0 : scoreSeries.minusCounts[roll - 1] || 0)
       : 0;
-    els.snapshotScoreStatsTitle.textContent = isScoreTwo ? '加减分统计 · 分析二' : '加减分统计 · 分析一';
-    els.snapshotScoreStats.dataset.analysis = isScoreTwo ? 'score2' : 'score';
+    els.snapshotScoreStatsTitle.textContent = isFour ? '加减分统计 · 四珠路专用' : isScoreTwo ? '加减分统计 · 分析二' : '加减分统计 · 分析一';
+    els.snapshotScoreStats.dataset.analysis = isFour ? 'four' : isScoreTwo ? 'score2' : 'score';
     els.snapshotZeroStat.hidden = isScoreTwo;
-    els.snapshotMinusLabel.textContent = isScoreTwo ? '出现-1分次数' : '出现-2分次数';
+    els.snapshotMinusLabel.textContent = isFour || isScoreTwo ? '出现-1分次数' : '出现-2分次数';
     els.snapshotPlusCount.textContent = formatInt(plusCount);
     els.snapshotZeroCount.textContent = formatInt(zeroCount);
     els.snapshotMinusCount.textContent = formatInt(minusCount);
 
     const requestedRows = Number(state.snapshotRows);
-    const rows = FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2;
+    const rows = isFour ? 4 : (FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2);
+    els.snapTab2.parentElement.hidden = isFour;
     els.snapshotTabs.forEach(function (tab) {
       const active = Number(tab.dataset.rows) === rows;
       tab.classList.toggle('is-active', active);
@@ -2088,6 +2269,9 @@
   }
 
   function selectSnapshotRows(rows) {
+    if (state.snapshotMode === 'four') {
+      return;
+    }
     const requestedRows = Number(rows);
     const normalized = FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2;
     if (state.snapshotRows === normalized) {
@@ -2362,6 +2546,7 @@
     const label = sideLabel();
     const scoreSeries = Core.buildScoreSeries(rolls);
     const scoreSeries2 = Core.buildScoreSeriesTwo(rolls);
+    const fourScoreSeries = Core.buildFourScoreSeries(rolls);
     const header = [
       '序号',
       '结果',
@@ -2380,7 +2565,13 @@
       '分析二当前总分',
       '分析二当前总分是否大于等于0',
       '分析二出现+1分次数',
-      '分析二出现-1分次数'
+      '分析二出现-1分次数',
+      '四珠路本次结算分',
+      '四珠路当前总分',
+      '四珠路当前总分是否大于等于0',
+      '四珠路出现+1分次数',
+      '四珠路出现0分次数',
+      '四珠路出现-1分次数'
     ];
     const lines = [header.join(',')];
     let oddCount = 0;
@@ -2397,6 +2588,8 @@
       const scoreQualified = currentScore >= Core.SCORE_TARGET ? '是' : '否';
       const currentScore2 = scoreSeries2.scores[i];
       const scoreQualified2 = currentScore2 >= Core.SCORE_TARGET ? '是' : '否';
+      const currentFourScore = fourScoreSeries.scores[i];
+      const fourScoreQualified = currentFourScore >= Core.SCORE_TARGET ? '是' : '否';
       lines.push(
         [
           total,
@@ -2416,7 +2609,13 @@
           currentScore2,
           scoreQualified2,
           scoreSeries2.plusCounts[i],
-          scoreSeries2.minusOneCounts[i]
+          scoreSeries2.minusOneCounts[i],
+          fourScoreSeries.deltas[i],
+          currentFourScore,
+          fourScoreQualified,
+          fourScoreSeries.plusCounts[i],
+          fourScoreSeries.zeroCounts[i],
+          fourScoreSeries.minusOneCounts[i]
         ].join(',')
       );
     }
@@ -2848,17 +3047,182 @@
       });
     }
 
-    els.rateChart.addEventListener('pointermove', function (event) {
-      const n = chartIndexFromEvent(event);
-      if (n == null) {
-        hideChartHover();
-      } else {
-        showChartHover(n);
+    els.chartZoomIn.addEventListener('click', function () {
+      setChartZoom(chartZoom() * 1.6);
+    });
+    els.chartZoomOut.addEventListener('click', function () {
+      setChartZoom(chartZoom() / 1.6);
+    });
+    els.chartZoomReset.addEventListener('click', function () {
+      resetChartView();
+      scheduleChartViewRender();
+    });
+    els.chartZoomRange.addEventListener('input', function () {
+      setChartZoom(Number(els.chartZoomRange.value));
+    });
+
+    function startChartPinch() {
+      const points = Array.from(chartPointers.values()).slice(0, 2);
+      if (points.length < 2 || !state.chartGeom) {
+        chartPinch = null;
+        return;
+      }
+      const midX = (points[0].x + points[1].x) / 2;
+      const anchorT = chartRollFromClientX(midX, state.chartView);
+      chartPinch = {
+        startView: { start: state.chartView.start, end: state.chartView.end },
+        startDist: Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)),
+        anchorT: anchorT == null ? 0.5 : anchorT
+      };
+    }
+
+    function endChartPointer(event) {
+      const drag = chartDrag && chartDrag.pointerId === event.pointerId ? chartDrag : null;
+      const wasMoved = Boolean((drag && drag.moved) || chartPinch);
+      chartPointers.delete(event.pointerId);
+      try {
+        els.rateChart.releasePointerCapture(event.pointerId);
+      } catch (error) {
+        // The pointer may already be released by the browser.
+      }
+      if (chartPointers.size >= 2) {
+        startChartPinch();
+        return;
+      }
+      if (chartPointers.size === 1) {
+        chartPinch = null;
+        chartDrag = null;
+        chartSuppressClickUntil = Date.now() + 350;
+        return;
+      }
+      if (wasMoved) {
+        chartSuppressClickUntil = Date.now() + 350;
+      }
+      chartPinch = null;
+      chartDrag = null;
+    }
+
+    els.rateChart.addEventListener('pointerdown', function (event) {
+      if (!hasData() || (event.pointerType === 'mouse' && event.button !== 0)) {
+        return;
+      }
+      try {
+        els.rateChart.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer capture is optional for mouse and simulated touch events.
+      }
+      chartPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (chartPointers.size === 1) {
+        chartPinch = null;
+        chartDrag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          viewStart: state.chartView.start,
+          viewEnd: state.chartView.end,
+          moved: false,
+          ignored: false
+        };
+      } else if (chartPointers.size === 2) {
+        if (chartDrag) {
+          chartDrag.moved = true;
+        }
+        chartDrag = null;
+        startChartPinch();
       }
     });
-    els.rateChart.addEventListener('pointerleave', hideChartHover);
-    els.rateChart.addEventListener('pointercancel', hideChartHover);
+
+    els.rateChart.addEventListener('pointermove', function (event) {
+      const point = chartPointers.get(event.pointerId);
+      if (!point) {
+        const n = chartIndexFromEvent(event);
+        if (n == null) {
+          hideChartHover();
+        } else {
+          showChartHover(n);
+        }
+        return;
+      }
+      point.x = event.clientX;
+      point.y = event.clientY;
+      if (chartPointers.size >= 2) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+        if (!chartPinch) {
+          startChartPinch();
+        }
+        const geom = state.chartGeom;
+        if (!chartPinch || !geom || chartMaxZoom() <= 1) {
+          return;
+        }
+        const points = Array.from(chartPointers.values()).slice(0, 2);
+        const dist = Math.max(1, Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y));
+        const midX = (points[0].x + points[1].x) / 2;
+        const startSpan = chartPinch.startView.end - chartPinch.startView.start;
+        const span = Math.max(1 / chartMaxZoom(), Math.min(1, startSpan * chartPinch.startDist / dist));
+        const rect = els.rateChart.getBoundingClientRect();
+        if (!rect.width) {
+          return;
+        }
+        const svgX = (midX - rect.left) * (geom.width / rect.width);
+        const fraction = Math.max(0, Math.min(1, (svgX - geom.left) / geom.plotW));
+        let start = chartPinch.anchorT - fraction * span;
+        start = Math.max(0, Math.min(1 - span, start));
+        state.chartView = { start: start, end: start + span };
+        chartSuppressClickUntil = Date.now() + 350;
+        scheduleChartViewRender();
+        return;
+      }
+      if (!chartDrag || chartDrag.pointerId !== event.pointerId) {
+        return;
+      }
+      const dx = event.clientX - chartDrag.startX;
+      const dy = event.clientY - chartDrag.startY;
+      if (!chartDrag.moved && !chartDrag.ignored) {
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (absX > 6 && absX > absY * 1.1) {
+          chartDrag.moved = true;
+          hideChartHover();
+        } else if (absY > 8 && absY > absX) {
+          chartDrag.ignored = true;
+          return;
+        }
+      }
+      if (!chartDrag.moved || chartDrag.ignored) {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      chartSuppressClickUntil = Date.now() + 350;
+      const geom = state.chartGeom;
+      const span = chartDrag.viewEnd - chartDrag.viewStart;
+      if (!geom || chartMaxZoom() <= 1 || span >= 0.99999) {
+        return;
+      }
+      const rect = els.rateChart.getBoundingClientRect();
+      if (!rect.width) {
+        return;
+      }
+      const dxSvg = dx * (geom.width / rect.width);
+      let start = chartDrag.viewStart - (dxSvg / geom.plotW) * span;
+      start = Math.max(0, Math.min(1 - span, start));
+      state.chartView = { start: start, end: start + span };
+      scheduleChartViewRender();
+    });
+    els.rateChart.addEventListener('pointerleave', function () {
+      if (chartPointers.size === 0) {
+        hideChartHover();
+      }
+    });
+    els.rateChart.addEventListener('pointerup', endChartPointer);
+    els.rateChart.addEventListener('pointercancel', endChartPointer);
     els.rateChart.addEventListener('click', function (event) {
+      if (Date.now() < chartSuppressClickUntil) {
+        return;
+      }
       const n = chartIndexFromEvent(event);
       if (n != null) {
         openSnapshot(n);

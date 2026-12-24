@@ -266,6 +266,54 @@
   }
 
   /**
+   * 四珠路专用。
+   *
+   * 按四格排列的列分组：第 1–4 次为第 1 列，第 5–8 次为第 2 列……
+   * 每列四个结果读成四位图案（单数记 1、双数记 0；红蓝互换不影响分类）。
+   * 每列只在第 4 个结果出现时结算一次，最后不足 4 次的尾列不结算：
+   * - +1 分：1101、0010、1011、0100、0111、1000；
+   * -  0 分：1111、0000、1110、0001；
+   * - −1 分：其余六个 2 个 1 和 2 个 0 的图案。
+   */
+  function buildFourScoreSeries(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusCounts = new Uint32Array(length);
+    const zeroCounts = new Uint32Array(length);
+    const minusOneCounts = new Uint32Array(length);
+    const plusCodes = new Set([13, 2, 11, 4, 7, 8]);
+    const zeroCodes = new Set([15, 0, 14, 1]);
+    let score = 0;
+    let plusTotal = 0;
+    let zeroTotal = 0;
+    let minusOneTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      if (i % 4 === 3) {
+        const start = i - 3;
+        const code = ((rolls[start] & 1) << 3) | ((rolls[start + 1] & 1) << 2) |
+          ((rolls[start + 2] & 1) << 1) | (rolls[start + 3] & 1);
+        if (plusCodes.has(code)) {
+          score += 1;
+          deltas[i] = 1;
+          plusTotal += 1;
+        } else if (zeroCodes.has(code)) {
+          zeroTotal += 1;
+        } else {
+          score -= 1;
+          deltas[i] = -1;
+          minusOneTotal += 1;
+        }
+      }
+      scores[i] = score;
+      plusCounts[i] = plusTotal;
+      zeroCounts[i] = zeroTotal;
+      minusOneCounts[i] = minusOneTotal;
+    }
+    return { scores, deltas, plusCounts, zeroCounts, minusOneCounts };
+  }
+
+  /**
    * 返回累计总分 ≥ 0 的投掷位置。
    * mode='all'：每一个总分 ≥ 0 的前缀位置；
    * mode='new'：上一次总分低于 0、这一次结算后总分首次回到 ≥ 0 的位置
@@ -348,6 +396,7 @@
     findMoments,
     buildScoreSeries,
     buildScoreSeriesTwo,
+    buildFourScoreSeries,
     findScoreMoments,
     groupRolls,
     computeSummary
