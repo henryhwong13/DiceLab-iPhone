@@ -272,8 +272,8 @@
    * 每列四个结果读成四位图案（单数记 1、双数记 0；红蓝互换不影响分类）。
    * 每列只在第 4 个结果出现时结算一次，最后不足 4 次的尾列不结算：
    * - +2 分：1101、0010；
-   * - +1 分：0011、1100、0111、1000、0100、1011；
-   * -  0 分：1110、0001；
+   * - +1 分：0111、1000、0100、1011；
+   * -  0 分：1110、0001、0011、1100；
    * - −1 分：0101、1010、0110、1001；
    * - −2 分：1111、0000。
    */
@@ -287,8 +287,8 @@
     const minusOneCounts = new Uint32Array(length);
     const minusTwoCounts = new Uint32Array(length);
     const plusTwoCodes = new Set([13, 2]);
-    const plusOneCodes = new Set([3, 12, 7, 8, 4, 11]);
-    const zeroCodes = new Set([14, 1]);
+    const plusOneCodes = new Set([7, 8, 4, 11]);
+    const zeroCodes = new Set([14, 1, 3, 12]);
     const minusOneCodes = new Set([5, 10, 6, 9]);
     const minusTwoCodes = new Set([15, 0]);
     let score = 0;
