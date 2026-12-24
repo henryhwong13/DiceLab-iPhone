@@ -450,16 +450,24 @@
             </div>
             <div class="score-rules score-rules--four" id="fourRules" aria-label="四珠路专用规则" hidden>
               <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+2<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，加 2 分</strong><small class="four-patterns">1101 · 0010</small></span>
+              </div>
+              <div class="score-rule score-rule--gain">
                 <span class="score-rule-value">+1<small>分</small></span>
-                <span class="score-rule-copy"><strong>出现以下四格图案，加 1 分</strong><small class="four-patterns">1101 · 0010 · 1011 · 0100 · 0111 · 1000</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，加 1 分</strong><small class="four-patterns">0011 · 1100 · 0111 · 1000 · 0100 · 1011</small></span>
               </div>
               <div class="score-rule score-rule--zero">
                 <span class="score-rule-value">0<small>分</small></span>
-                <span class="score-rule-copy"><strong>出现以下四格图案，不加不减</strong><small class="four-patterns">1111 · 0000 · 1110 · 0001</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，不加不减</strong><small class="four-patterns">1110 · 0001</small></span>
               </div>
               <div class="score-rule score-rule--loss">
                 <span class="score-rule-value">−1<small>分</small></span>
-                <span class="score-rule-copy"><strong>出现 2 个 1 和 2 个 0，减 1 分</strong><small class="four-patterns">1100 · 1010 · 1001 · 0110 · 0101 · 0011</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，减 1 分</strong><small class="four-patterns">0101 · 1010 · 0110 · 1001</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−2<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，减 2 分</strong><small class="four-patterns">1111 · 0000</small></span>
               </div>
               <p class="score-rule-note">四珠路专用只按四格排列的每一列判定：第 1–4 次为第 1 列、第 5–8 次为第 2 列……每列第 4 个结果出现时才结算一次；最后不足 4 次的尾列暂不计分、不计次数。红蓝互换不影响结果，单数记 1 或双数记 1 的分类相同。</p>
             </div>
@@ -600,13 +608,19 @@
           <span id="snapshotScoreStatsTitle">加减分统计 · 分析一</span><small>截至本次投掷</small>
         </div>
         <div class="snapshot-score-cells">
-          <div class="snapshot-score-stat snapshot-score-stat--gain">
+          <div class="snapshot-score-stat snapshot-score-stat--gain" id="snapshotPlusTwoStat">
+            <span>出现+2分次数</span><strong id="snapshotPlusTwoCount">0</strong><small>次</small>
+          </div>
+          <div class="snapshot-score-stat snapshot-score-stat--gain" id="snapshotPlusStat">
             <span>出现+1分次数</span><strong id="snapshotPlusCount">0</strong><small>次</small>
           </div>
           <div class="snapshot-score-stat snapshot-score-stat--zero" id="snapshotZeroStat">
             <span>出现0分次数</span><strong id="snapshotZeroCount">0</strong><small>次</small>
           </div>
-          <div class="snapshot-score-stat snapshot-score-stat--loss">
+          <div class="snapshot-score-stat snapshot-score-stat--loss" id="snapshotMinusOneStat">
+            <span>出现-1分次数</span><strong id="snapshotMinusOneCount">0</strong><small>次</small>
+          </div>
+          <div class="snapshot-score-stat snapshot-score-stat--loss" id="snapshotMinusTwoStat">
             <span id="snapshotMinusLabel">出现-2分次数</span><strong id="snapshotMinusCount">0</strong><small>次</small>
           </div>
         </div>

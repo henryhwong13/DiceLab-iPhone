@@ -365,8 +365,13 @@
       snapshotOdd: byId('snapshotOdd'),
       snapshotEven: byId('snapshotEven'),
       snapshotScoreStatsTitle: byId('snapshotScoreStatsTitle'),
+      snapshotPlusTwoStat: byId('snapshotPlusTwoStat'),
+      snapshotPlusStat: byId('snapshotPlusStat'),
       snapshotZeroStat: byId('snapshotZeroStat'),
-      snapshotMinusLabel: byId('snapshotMinusLabel'),
+      snapshotMinusOneStat: byId('snapshotMinusOneStat'),
+      snapshotMinusTwoStat: byId('snapshotMinusTwoStat'),
+      snapshotPlusTwoCount: byId('snapshotPlusTwoCount'),
+      snapshotMinusOneCount: byId('snapshotMinusOneCount'),
       snapshotMinusCount: byId('snapshotMinusCount'),
       snapshotPlusCount: byId('snapshotPlusCount'),
       snapshotZeroCount: byId('snapshotZeroCount'),
@@ -1081,7 +1086,7 @@
     els.analysisEyebrow.textContent = isFour ? 'FOUR-BEAD ROAD' : isScore2 ? 'SCORE ANALYSIS 02' : isScore1 ? 'SCORE ANALYSIS 01' : 'TARGET ANALYSIS';
     els.analysisTitle.textContent = isFour ? '四珠路专用' : isScore2 ? '加减分分析二' : isScore1 ? '加减分分析一' : '胜率达标分析';
     els.analysisSubtitle.textContent = isFour
-      ? '只按四格排列的每一列判定 +1 / 0 / −1 三种四格图案，定位累计总分 ≥ 0 分的每一次投掷。'
+      ? '只按四格排列的每一列判定 +2 / +1 / 0 / −1 / −2 五种四格图案，定位累计总分 ≥ 0 分的每一次投掷。'
       : isScore2
         ? '固定规则二（2 连 +1、≥3 连 −1），定位累计总分 ≥ 0 分的每一次投掷。'
         : isScore1
@@ -1805,7 +1810,7 @@
     svg.setAttribute('width', String(W));
     svg.setAttribute('height', String(H));
     const scoreRuleDescription = state.analysisMode === 'four'
-      ? '四珠路专用按四格排列的每一列判定，每列第 4 个结果出现时结算：1101、0010、1011、0100、0111、1000 加 1 分；1111、0000、1110、0001 记 0 分；2 个 1 和 2 个 0 减 1 分。'
+      ? '四珠路专用按四格排列的每一列判定，每列第 4 个结果出现时结算：1101、0010 加 2 分；0011、1100、0111、1000、0100、1011 加 1 分；1110、0001 记 0 分；0101、1010、0110、1001 减 1 分；1111、0000 减 2 分。'
       : state.analysisMode === 'score2'
         ? '连续 2 次双数需前后都是单数，在随后单数处 +1 分；连续双数到第 3 次立即 −1 分，同一段不重复扣分。'
         : '连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分。';
@@ -2199,18 +2204,26 @@
     els.snapshotTotal.innerHTML = formatInt(roll) + ' <small>次</small>';
     els.snapshotOdd.innerHTML = formatInt(summary.odd) + ' <small>次</small>';
     els.snapshotEven.innerHTML = formatInt(summary.even) + ' <small>次</small>';
-    const plusCount = scoreSeries ? scoreSeries.plusCounts[roll - 1] || 0 : 0;
+    const plusTwoCount = isFour && scoreSeries ? scoreSeries.plusTwoCounts[roll - 1] || 0 : 0;
+    const plusCount = scoreSeries
+      ? (isFour ? scoreSeries.plusOneCounts[roll - 1] || 0 : scoreSeries.plusCounts[roll - 1] || 0)
+      : 0;
     const zeroCount = !isScoreTwo && scoreSeries ? scoreSeries.zeroCounts[roll - 1] || 0 : 0;
-    const minusCount = scoreSeries
-      ? (isScoreTwo || isFour ? scoreSeries.minusOneCounts[roll - 1] || 0 : scoreSeries.minusCounts[roll - 1] || 0)
+    const minusOneCount = scoreSeries && (isScoreTwo || isFour) ? scoreSeries.minusOneCounts[roll - 1] || 0 : 0;
+    const minusTwoCount = scoreSeries && !isScoreTwo
+      ? (isFour ? scoreSeries.minusTwoCounts[roll - 1] || 0 : scoreSeries.minusCounts[roll - 1] || 0)
       : 0;
     els.snapshotScoreStatsTitle.textContent = isFour ? '加减分统计 · 四珠路专用' : isScoreTwo ? '加减分统计 · 分析二' : '加减分统计 · 分析一';
     els.snapshotScoreStats.dataset.analysis = isFour ? 'four' : isScoreTwo ? 'score2' : 'score';
+    els.snapshotPlusTwoStat.hidden = !isFour;
     els.snapshotZeroStat.hidden = isScoreTwo;
-    els.snapshotMinusLabel.textContent = isFour || isScoreTwo ? '出现-1分次数' : '出现-2分次数';
+    els.snapshotMinusOneStat.hidden = !(isScoreTwo || isFour);
+    els.snapshotMinusTwoStat.hidden = isScoreTwo;
+    els.snapshotPlusTwoCount.textContent = formatInt(plusTwoCount);
     els.snapshotPlusCount.textContent = formatInt(plusCount);
     els.snapshotZeroCount.textContent = formatInt(zeroCount);
-    els.snapshotMinusCount.textContent = formatInt(minusCount);
+    els.snapshotMinusOneCount.textContent = formatInt(minusOneCount);
+    els.snapshotMinusCount.textContent = formatInt(minusTwoCount);
 
     const requestedRows = Number(state.snapshotRows);
     const rows = isFour ? 4 : (FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2);
@@ -2569,9 +2582,11 @@
       '四珠路本次结算分',
       '四珠路当前总分',
       '四珠路当前总分是否大于等于0',
+      '四珠路出现+2分次数',
       '四珠路出现+1分次数',
       '四珠路出现0分次数',
-      '四珠路出现-1分次数'
+      '四珠路出现-1分次数',
+      '四珠路出现-2分次数'
     ];
     const lines = [header.join(',')];
     let oddCount = 0;
@@ -2613,9 +2628,11 @@
           fourScoreSeries.deltas[i],
           currentFourScore,
           fourScoreQualified,
-          fourScoreSeries.plusCounts[i],
+          fourScoreSeries.plusTwoCounts[i],
+          fourScoreSeries.plusOneCounts[i],
           fourScoreSeries.zeroCounts[i],
-          fourScoreSeries.minusOneCounts[i]
+          fourScoreSeries.minusOneCounts[i],
+          fourScoreSeries.minusTwoCounts[i]
         ].join(',')
       );
     }
