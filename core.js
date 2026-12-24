@@ -332,6 +332,72 @@
     return { scores, deltas, plusTwoCounts, plusOneCounts, zeroCounts, minusOneCounts, minusTwoCounts };
   }
 
+  const FOUR_TWO_OUTCOMES = Object.freeze({
+    PENDING: 0,
+    NEUTRAL: 1,
+    PLUS_TWO: 2,
+    PLUS_ZERO: 3,
+    MINUS_TWO: 4
+  });
+
+  /**
+   * 四珠路专用2。
+   *
+   * 分组和结算时机与四珠路专用相同，但颜色固定：双数（红色）记 1，单数（蓝色）记 0。
+   * 只有 11 开头的完整四格列参与判分：
+   * - 1100：+2 分；
+   * - 1101、1110：加 0 分，累计总分不变，但单独计入出现+0分次数；
+   * - 1111：−2 分；
+   * - 其余 12 种（00、01、10 开头）：不加不减，不单独计次数。
+   * 不足 4 次的尾列不结算，outcomes 保持 PENDING。
+   */
+  function buildFourTwoScoreSeries(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusTwoCounts = new Uint32Array(length);
+    const plusZeroCounts = new Uint32Array(length);
+    const minusTwoCounts = new Uint32Array(length);
+    const outcomes = new Uint8Array(length);
+    let score = 0;
+    let plusTwoTotal = 0;
+    let plusZeroTotal = 0;
+    let minusTwoTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      if (i % 4 === 3) {
+        const start = i - 3;
+        let code = 0;
+        for (let k = start; k <= i; k += 1) {
+          code = (code << 1) | ((rolls[k] & 1) === RESULT.EVEN ? 1 : 0);
+        }
+        let delta = 0;
+        let outcome = FOUR_TWO_OUTCOMES.NEUTRAL;
+        if (code === 12) {
+          delta = 2;
+          outcome = FOUR_TWO_OUTCOMES.PLUS_TWO;
+          plusTwoTotal += 1;
+        } else if (code === 15) {
+          delta = -2;
+          outcome = FOUR_TWO_OUTCOMES.MINUS_TWO;
+          minusTwoTotal += 1;
+        } else if (code === 13 || code === 14) {
+          outcome = FOUR_TWO_OUTCOMES.PLUS_ZERO;
+          plusZeroTotal += 1;
+        }
+        deltas[i] = delta;
+        score += delta;
+        for (let k = start; k <= i; k += 1) {
+          outcomes[k] = outcome;
+        }
+      }
+      scores[i] = score;
+      plusTwoCounts[i] = plusTwoTotal;
+      plusZeroCounts[i] = plusZeroTotal;
+      minusTwoCounts[i] = minusTwoTotal;
+    }
+    return { scores, deltas, plusTwoCounts, plusZeroCounts, minusTwoCounts, outcomes };
+  }
+
   /**
    * 返回累计总分 ≥ 0 的投掷位置。
    * mode='all'：每一个总分 ≥ 0 的前缀位置；
@@ -416,6 +482,8 @@
     buildScoreSeries,
     buildScoreSeriesTwo,
     buildFourScoreSeries,
+    FOUR_TWO_OUTCOMES,
+    buildFourTwoScoreSeries,
     findScoreMoments,
     groupRolls,
     computeSummary

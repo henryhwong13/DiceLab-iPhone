@@ -1575,7 +1575,7 @@ html.ios-mode .analysis-tab.is-active {
 }
 
 html.ios-mode .analysis-tab[data-analysis-tab^="score"].is-active,
-html.ios-mode .analysis-tab[data-analysis-tab="four"].is-active,
+html.ios-mode .analysis-tab[data-analysis-tab^="four"].is-active,
 html.ios-mode .analysis-tab[data-analysis-tab="rate"].is-active {
   color: var(--ios-label);
 }
@@ -1654,12 +1654,12 @@ html.ios-mode .score-rule-note {
 }
 
 html.ios-mode .analysis-content[data-analysis^="score"] .chart-line,
-html.ios-mode .analysis-content[data-analysis="four"] .chart-line {
+html.ios-mode .analysis-content[data-analysis^="four"] .chart-line {
   filter: drop-shadow(0 4px 6px rgba(14, 159, 134, 0.16));
 }
 
 html.ios-mode .analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line,
-html.ios-mode .analysis-content[data-analysis="four"] .chart-target-line.chart-zero-line {
+html.ios-mode .analysis-content[data-analysis^="four"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
 }
 

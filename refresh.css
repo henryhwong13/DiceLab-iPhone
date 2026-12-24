@@ -1141,18 +1141,18 @@ html[data-theme="dark"] {
 }
 
 .analysis-tab[data-analysis-tab^="score"].is-active,
-.analysis-tab[data-analysis-tab="four"].is-active {
+.analysis-tab[data-analysis-tab^="four"].is-active {
   color: var(--score-strong);
 }
 
 .analysis-tab[data-analysis-tab^="score"].is-active .analysis-tab-icon,
-.analysis-tab[data-analysis-tab="four"].is-active .analysis-tab-icon {
+.analysis-tab[data-analysis-tab^="four"].is-active .analysis-tab-icon {
   background: var(--score-soft);
   color: var(--score-color);
 }
 
 .analysis-tab[data-analysis-tab^="score"].is-active .analysis-tab-copy small,
-.analysis-tab[data-analysis-tab="four"].is-active .analysis-tab-copy small {
+.analysis-tab[data-analysis-tab^="four"].is-active .analysis-tab-copy small {
   color: var(--score-strong);
   opacity: 0.76;
 }
@@ -1272,7 +1272,7 @@ html[data-theme="dark"] {
 }
 
 .analysis-content[data-analysis^="score"],
-.analysis-content[data-analysis="four"] {
+.analysis-content[data-analysis^="four"] {
   --chart-color: var(--score-color);
   --chart-strong: var(--score-strong);
   --chart-soft: var(--score-soft);
@@ -1281,14 +1281,14 @@ html[data-theme="dark"] {
 }
 
 .analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line,
-.analysis-content[data-analysis="four"] .chart-target-line.chart-zero-line {
+.analysis-content[data-analysis^="four"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
   stroke-width: 1.4;
   opacity: 0.72;
 }
 
 .analysis-content[data-analysis^="score"] .chart-band,
-.analysis-content[data-analysis="four"] .chart-band {
+.analysis-content[data-analysis^="four"] .chart-band {
   opacity: 0.075;
 }
 
@@ -1308,7 +1308,7 @@ html[data-theme="dark"] {
 }
 
 #snapshotDialog[data-analysis^="score"],
-#snapshotDialog[data-analysis="four"] {
+#snapshotDialog[data-analysis^="four"] {
   --snap-color: var(--score-color);
   --snap-strong: var(--score-strong);
   --snap-soft: #effbf8;
@@ -1316,13 +1316,13 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="dark"] #snapshotDialog[data-analysis^="score"],
-html[data-theme="dark"] #snapshotDialog[data-analysis="four"] {
+html[data-theme="dark"] #snapshotDialog[data-analysis^="four"] {
   --snap-soft: #122f2a;
   --snap-border: rgba(69, 205, 179, 0.27);
 }
 
 #snapshotDialog[data-analysis^="score"] .snapshot-rate[data-qualified="false"] strong,
-#snapshotDialog[data-analysis="four"] .snapshot-rate[data-qualified="false"] strong {
+#snapshotDialog[data-analysis^="four"] .snapshot-rate[data-qualified="false"] strong {
   color: var(--muted);
 }
 
@@ -1580,8 +1580,30 @@ html[data-theme="dark"] .moment-chip--score .chip-rate {
   font-variant-numeric: tabular-nums;
 }
 
+.score-rule--neutral {
+  border: 1px dashed rgba(118, 118, 128, 0.24);
+  background: rgba(255, 255, 255, 0.32);
+  box-shadow: none;
+}
+
+.score-rule--neutral .score-rule-value {
+  background: rgba(118, 118, 128, 0.085);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.score-rule--neutral .score-rule-value small {
+  margin-left: 3px;
+  font-size: 8px;
+}
+
 html[data-theme="dark"] .score-rules--four .four-patterns {
   color: #aeb8c7;
+}
+
+html[data-theme="dark"] .score-rule--neutral {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .snap-tabs[hidden] + .snapshot-toolbar-meta {
