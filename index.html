@@ -400,6 +400,11 @@
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
                 <span class="analysis-tab-copy"><strong>四珠路专用2</strong><small>红1蓝0</small></span>
               </button>
+              <button type="button" class="analysis-tab" id="analysisTabFour3" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="four3" aria-label="四珠路专用3" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>四珠路专用3</strong><small>红1蓝0</small></span>
+              </button>
               <button type="button" class="analysis-tab" id="analysisTabRate" role="tab" aria-selected="false"
                       aria-controls="analysisContent" data-analysis-tab="rate" tabindex="-1">
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"></use></svg></span>
@@ -494,6 +499,21 @@
                 <span class="score-rule-copy"><strong>其余情况：不加不减</strong><small class="four-patterns">00、01、10 开头的其余 12 种（不改变总分，也不计入次数）</small></span>
               </div>
               <p class="score-rule-note">四珠路专用2只按四格排列的每一列判定。本次固定双数（红色）= 1、单数（蓝色）= 0，每列自上而下读成四位图案；每列第 4 个结果出现时结算一次，尾列不足 4 次暂不计分、不计次数。1101、1110 是“加0分”：累计总分不变，但单独计入一次“出现+0分次数”；00、01、10 开头的其余 12 种是“不加不减”，不改变总分，也不计入出现+0分次数。</p>
+            </div>
+            <div class="score-rules score-rules--four" id="four3Rules" aria-label="四珠路专用3规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，加 1 分</strong><small class="four-patterns">1101 · 1100 · 0110</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−1<small>分</small></span>
+                <span class="score-rule-copy"><strong>出现以下四格图案，减 1 分</strong><small class="four-patterns">1110 · 1111 · 0111</small></span>
+              </div>
+              <div class="score-rule score-rule--neutral">
+                <span class="score-rule-value">—<small>不计分</small></span>
+                <span class="score-rule-copy"><strong>其余情况：不加不减</strong><small class="four-patterns">0000 · 0001 · 0010 · 0011 · 0100 · 0101 · 1000 · 1001 · 1010 · 1011</small></span>
+              </div>
+              <p class="score-rule-note">四珠路专用3只按四格排列的每一列判定。本次固定双数（红色）= 1、单数（蓝色）= 0，每列自上而下读成四位图案；每列第 4 个结果出现时结算一次，尾列不足 4 次暂不计分、不计次数。1101、1100、0110 各计一次出现+1分次数；1110、1111、0111 各计一次出现-1分次数；其余 10 种为不加不减，不改变总分，也不计入任何次数。</p>
             </div>
           </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>

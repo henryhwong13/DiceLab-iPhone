@@ -399,6 +399,49 @@
   }
 
   /**
+   * 四珠路专用3。
+   *
+   * 分组和结算时机与前两个四珠路分析相同，固定双数（红色）= 1、单数（蓝色）= 0。
+   * 完整四格列：
+   * - 1101、1100、0110：+1 分；
+   * - 1110、1111、0111：−1 分；
+   * - 其余 10 种：不加不减，不改变总分，也不计入任何次数。
+   * 不足 4 次的尾列不结算、不计次数。
+   */
+  function buildFourThreeScoreSeries(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusOneCounts = new Uint32Array(length);
+    const minusOneCounts = new Uint32Array(length);
+    let score = 0;
+    let plusOneTotal = 0;
+    let minusOneTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      if (i % 4 === 3) {
+        let code = 0;
+        for (let k = i - 3; k <= i; k += 1) {
+          code = (code << 1) | ((rolls[k] & 1) === RESULT.EVEN ? 1 : 0);
+        }
+        let delta = 0;
+        if (code === 13 || code === 12 || code === 6) {
+          delta = 1;
+          plusOneTotal += 1;
+        } else if (code === 14 || code === 15 || code === 7) {
+          delta = -1;
+          minusOneTotal += 1;
+        }
+        deltas[i] = delta;
+        score += delta;
+      }
+      scores[i] = score;
+      plusOneCounts[i] = plusOneTotal;
+      minusOneCounts[i] = minusOneTotal;
+    }
+    return { scores, deltas, plusOneCounts, minusOneCounts };
+  }
+
+  /**
    * 返回累计总分 ≥ 0 的投掷位置。
    * mode='all'：每一个总分 ≥ 0 的前缀位置；
    * mode='new'：上一次总分低于 0、这一次结算后总分首次回到 ≥ 0 的位置
@@ -484,6 +527,7 @@
     buildFourScoreSeries,
     FOUR_TWO_OUTCOMES,
     buildFourTwoScoreSeries,
+    buildFourThreeScoreSeries,
     findScoreMoments,
     groupRolls,
     computeSummary

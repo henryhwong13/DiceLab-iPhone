@@ -1730,3 +1730,24 @@ html.ios-mode .chart-zoom-reset {
   background: var(--ios-fill);
   color: var(--ios-label);
 }
+
+@media (max-width: 480px) {
+  html.ios-mode .analysis-tabs {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  html.ios-mode .analysis-tab {
+    padding: 6px 0;
+  }
+
+  html.ios-mode .analysis-tab-copy strong {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+
+  html.ios-mode .analysis-tab-copy small {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+}

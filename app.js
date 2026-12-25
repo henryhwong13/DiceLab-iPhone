@@ -43,6 +43,7 @@
     scoreSeries2: null,
     fourScoreSeries: null,
     four2ScoreSeries: null,
+    four3ScoreSeries: null,
     eventsAll: [],
     eventsNew: [],
     scoreEventsAll: [],
@@ -53,6 +54,8 @@
     fourScoreEventsNew: [],
     four2ScoreEventsAll: [],
     four2ScoreEventsNew: [],
+    four3ScoreEventsAll: [],
+    four3ScoreEventsNew: [],
     analysisMode: 'score',
     activeRoll: null,
     targetSide: 1,
@@ -72,13 +75,14 @@
   };
 
   function isScoreAnalysis(mode) {
-    return mode === 'score' || mode === 'score2' || mode === 'four' || mode === 'four2';
+    return mode === 'score' || mode === 'score2' || mode === 'four' || mode === 'four2' || mode === 'four3';
   }
 
   function scoreSeriesFor(mode) {
     if (mode === 'score2') return state.scoreSeries2;
     if (mode === 'four') return state.fourScoreSeries;
     if (mode === 'four2') return state.four2ScoreSeries;
+    if (mode === 'four3') return state.four3ScoreSeries;
     return state.scoreSeries;
   }
 
@@ -89,6 +93,9 @@
   function scoreEventsFor(mode, selection) {
     if (mode === 'four2') {
       return selection === 'new' ? state.four2ScoreEventsNew : state.four2ScoreEventsAll;
+    }
+    if (mode === 'four3') {
+      return selection === 'new' ? state.four3ScoreEventsNew : state.four3ScoreEventsAll;
     }
     if (mode === 'four') {
       return selection === 'new' ? state.fourScoreEventsNew : state.fourScoreEventsAll;
@@ -334,6 +341,7 @@
       scoreRulesTwo: byId('scoreRulesTwo'),
       fourRules: byId('fourRules'),
       four2Rules: byId('four2Rules'),
+      four3Rules: byId('four3Rules'),
       analysisContent: byId('analysisContent'),
       sideToggle: byId('sideToggle'),
       modeToggle: byId('modeToggle'),
@@ -834,7 +842,7 @@
   // ── simulation ──────────────────────────────────────────────────────────
 
   function recomputeEvents() {
-    if (!state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries || !state.four2ScoreSeries) {
+    if (!state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries || !state.four2ScoreSeries || !state.four3ScoreSeries) {
       state.eventsAll = [];
       state.eventsNew = [];
       state.scoreEventsAll = [];
@@ -845,6 +853,8 @@
       state.fourScoreEventsNew = [];
       state.four2ScoreEventsAll = [];
       state.four2ScoreEventsNew = [];
+      state.four3ScoreEventsAll = [];
+      state.four3ScoreEventsNew = [];
       return;
     }
     state.eventsAll = Core.findMoments(state.series, state.targetBp, 'all');
@@ -857,6 +867,8 @@
     state.fourScoreEventsNew = Core.findScoreMoments(state.fourScoreSeries, 'new');
     state.four2ScoreEventsAll = Core.findScoreMoments(state.four2ScoreSeries, 'all');
     state.four2ScoreEventsNew = Core.findScoreMoments(state.four2ScoreSeries, 'new');
+    state.four3ScoreEventsAll = Core.findScoreMoments(state.four3ScoreSeries, 'all');
+    state.four3ScoreEventsNew = Core.findScoreMoments(state.four3ScoreSeries, 'new');
   }
 
   function rebuildSeries() {
@@ -866,12 +878,14 @@
       state.scoreSeries2 = Core.buildScoreSeriesTwo(state.rolls);
       state.fourScoreSeries = Core.buildFourScoreSeries(state.rolls);
       state.four2ScoreSeries = Core.buildFourTwoScoreSeries(state.rolls);
+      state.four3ScoreSeries = Core.buildFourThreeScoreSeries(state.rolls);
     } else {
       state.series = null;
       state.scoreSeries = null;
       state.scoreSeries2 = null;
       state.fourScoreSeries = null;
       state.four2ScoreSeries = null;
+      state.four3ScoreSeries = null;
     }
     recomputeEvents();
   }
@@ -935,6 +949,7 @@
     state.scoreSeries2 = null;
     state.fourScoreSeries = null;
     state.four2ScoreSeries = null;
+    state.four3ScoreSeries = null;
     state.eventsAll = [];
     state.eventsNew = [];
     state.scoreEventsAll = [];
@@ -945,6 +960,8 @@
     state.fourScoreEventsNew = [];
     state.four2ScoreEventsAll = [];
     state.four2ScoreEventsNew = [];
+    state.four3ScoreEventsAll = [];
+    state.four3ScoreEventsNew = [];
     resetChartView();
     state.activeRoll = null;
     state.runNumber = 0;
@@ -1077,11 +1094,12 @@
     const isScore2 = state.analysisMode === 'score2';
     const isFour = state.analysisMode === 'four';
     const isFour2 = state.analysisMode === 'four2';
+    const isFour3 = state.analysisMode === 'four3';
     els.analysisEmpty.hidden = data;
     if (!data) {
       const hasHistory = simulationHistory.length > 0;
       if (isScore) {
-        els.analysisEmptyTitle.textContent = hasHistory ? '选择一组历史结果，或开始新的模拟' : '模拟之后，' + (isFour2 ? '四珠路专用2' : isFour ? '四珠路专用' : '加减分分析') + '会出现在这里';
+        els.analysisEmptyTitle.textContent = hasHistory ? '选择一组历史结果，或开始新的模拟' : '模拟之后，' + (isFour3 ? '四珠路专用3' : isFour2 ? '四珠路专用2' : isFour ? '四珠路专用' : '加减分分析') + '会出现在这里';
         els.analysisEmptyText.textContent = hasHistory
           ? '点击上方「模拟历史」中的任意一组，累计分数轨迹与达标时刻会重新显示在这里。'
           : '你会看到累计分数轨迹、加减分规则与所有达标时刻，点击任一次数即可回看当时的排列。';
@@ -1102,22 +1120,25 @@
       button.setAttribute('aria-selected', String(active));
       button.tabIndex = active ? 0 : -1;
     });
-    els.analysisEyebrow.textContent = isFour2 ? 'FOUR-BEAD ROAD 02' : isFour ? 'FOUR-BEAD ROAD' : isScore2 ? 'SCORE ANALYSIS 02' : isScore1 ? 'SCORE ANALYSIS 01' : 'TARGET ANALYSIS';
-    els.analysisTitle.textContent = isFour2 ? '四珠路专用2' : isFour ? '四珠路专用' : isScore2 ? '加减分分析二' : isScore1 ? '加减分分析一' : '胜率达标分析';
-    els.analysisSubtitle.textContent = isFour2
-      ? '固定双数（红色）= 1、单数（蓝色）= 0：1100 +2、1101/1110 加0、1111 −2，其余不加不减；定位累计总分 ≥ 0 分的每一次投掷。'
-      : isFour
-        ? '只按四格排列的每一列判定 +2 / +1 / 0 / −1 / −2 五种四格图案，定位累计总分 ≥ 0 分的每一次投掷。'
-        : isScore2
-          ? '固定规则二（2 连 +1、≥3 连 −1），定位累计总分 ≥ 0 分的每一次投掷。'
-          : isScore1
-            ? '固定规则一（2 连 +1、3 连 0、≥4 连 −2），定位累计总分 ≥ 0 分的每一次投掷。'
-            : '自定义目标胜率，定位累计胜率达到目标的每一次投掷。';
+    els.analysisEyebrow.textContent = isFour3 ? 'FOUR-BEAD ROAD 03' : isFour2 ? 'FOUR-BEAD ROAD 02' : isFour ? 'FOUR-BEAD ROAD' : isScore2 ? 'SCORE ANALYSIS 02' : isScore1 ? 'SCORE ANALYSIS 01' : 'TARGET ANALYSIS';
+    els.analysisTitle.textContent = isFour3 ? '四珠路专用3' : isFour2 ? '四珠路专用2' : isFour ? '四珠路专用' : isScore2 ? '加减分分析二' : isScore1 ? '加减分分析一' : '胜率达标分析';
+    els.analysisSubtitle.textContent = isFour3
+      ? '固定双数（红色）= 1、单数（蓝色）= 0：1101/1100/0110 +1，1110/1111/0111 −1，其余不加不减；定位累计总分 ≥ 0 分的每一次投掷。'
+      : isFour2
+        ? '固定双数（红色）= 1、单数（蓝色）= 0：1100 +2、1101/1110 加0、1111 −2，其余不加不减；定位累计总分 ≥ 0 分的每一次投掷。'
+        : isFour
+          ? '只按四格排列的每一列判定 +2 / +1 / 0 / −1 / −2 五种四格图案，定位累计总分 ≥ 0 分的每一次投掷。'
+          : isScore2
+            ? '固定规则二（2 连 +1、≥3 连 −1），定位累计总分 ≥ 0 分的每一次投掷。'
+            : isScore1
+              ? '固定规则一（2 连 +1、3 连 0、≥4 连 −2），定位累计总分 ≥ 0 分的每一次投掷。'
+              : '自定义目标胜率，定位累计胜率达到目标的每一次投掷。';
     els.rateControls.hidden = isScore;
     els.scoreRules.hidden = !isScore1;
     els.scoreRulesTwo.hidden = !isScore2;
     els.fourRules.hidden = !isFour;
     els.four2Rules.hidden = !isFour2;
+    els.four3Rules.hidden = !isFour3;
     els.chartTitle.textContent = isScore ? '累计总分轨迹' : '累计胜率轨迹';
     els.targetBadge.textContent = isScore ? '达标线 ≥ 0 分' : '目标 ≥ ' + targetText() + '%';
     els.chartSubtitle.textContent = isScore
@@ -1241,7 +1262,7 @@
   }
 
   function setAnalysisMode(mode) {
-    const next = mode === 'rate' ? 'rate' : mode === 'score2' ? 'score2' : mode === 'four' ? 'four' : mode === 'four2' ? 'four2' : 'score';
+    const next = mode === 'rate' ? 'rate' : mode === 'score2' ? 'score2' : mode === 'four' ? 'four' : mode === 'four2' ? 'four2' : mode === 'four3' ? 'four3' : 'score';
     if (state.analysisMode === next) {
       return;
     }
@@ -1390,7 +1411,7 @@
   }
 
   function renderChart() {
-    if (!hasData() || !state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries || !state.four2ScoreSeries) {
+    if (!hasData() || !state.series || !state.scoreSeries || !state.scoreSeries2 || !state.fourScoreSeries || !state.four2ScoreSeries || !state.four3ScoreSeries) {
       hideChartHover();
       syncChartZoomControls();
       return;
@@ -1831,13 +1852,15 @@
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.setAttribute('width', String(W));
     svg.setAttribute('height', String(H));
-    const scoreRuleDescription = state.analysisMode === 'four2'
-      ? '四珠路专用2固定双数（红色）=1、单数（蓝色）=0；完整四格列中 1100 加 2 分，1101、1110 加 0 分并计入出现+0分次数，1111 减 2 分，其余不加不减。'
-      : state.analysisMode === 'four'
-        ? '四珠路专用按四格排列的每一列判定，每列第 4 个结果出现时结算：1101、0010 加 2 分；0111、1000、0100、1011 加 1 分；1110、0001、0011、1100 记 0 分；0101、1010、0110、1001 减 1 分；1111、0000 减 2 分。'
-        : state.analysisMode === 'score2'
-          ? '连续 2 次双数需前后都是单数，在随后单数处 +1 分；连续双数到第 3 次立即 −1 分，同一段不重复扣分。'
-          : '连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分。';
+    const scoreRuleDescription = state.analysisMode === 'four3'
+      ? '四珠路专用3固定双数（红色）=1、单数（蓝色）=0；完整四格列中 1101、1100、0110 加 1 分，1110、1111、0111 减 1 分，其余不加不减。'
+      : state.analysisMode === 'four2'
+        ? '四珠路专用2固定双数（红色）=1、单数（蓝色）=0；完整四格列中 1100 加 2 分，1101、1110 加 0 分并计入出现+0分次数，1111 减 2 分，其余不加不减。'
+        : state.analysisMode === 'four'
+          ? '四珠路专用按四格排列的每一列判定，每列第 4 个结果出现时结算：1101、0010 加 2 分；0111、1000、0100、1011 加 1 分；1110、0001、0011、1100 记 0 分；0101、1010、0110、1001 减 1 分；1111、0000 减 2 分。'
+          : state.analysisMode === 'score2'
+            ? '连续 2 次双数需前后都是单数，在随后单数处 +1 分；连续双数到第 3 次立即 −1 分，同一段不重复扣分。'
+            : '连续 2 次双数在随后单数处 +1 分，连续 3 次双数记 0 分，连续双数到第 4 次立即 −2 分。';
     svg.setAttribute(
       'aria-label',
       '累计总分轨迹图，横轴为投掷次数 1 到 ' + formatInt(N) + '，纵轴为累计总分；达标线为 ' +
@@ -1986,6 +2009,8 @@
           deltaText = '不加不减';
         }
       }
+    } else if (state.analysisMode === 'four3' && delta === 0) {
+      deltaText = n % 4 === 0 ? '不加不减' : '本列未结算';
     }
     els.chartTooltip.innerHTML =
       '<div class="tt-title"><span>第 ' + formatInt(n) + ' 次</span><span>累计总分</span></div>' +
@@ -2025,6 +2050,7 @@
       state.scoreSeries2 = null;
       state.fourScoreSeries = null;
       state.four2ScoreSeries = null;
+      state.four3ScoreSeries = null;
       state.eventsAll = [];
       state.eventsNew = [];
       state.scoreEventsAll = [];
@@ -2035,6 +2061,8 @@
       state.fourScoreEventsNew = [];
       state.four2ScoreEventsAll = [];
       state.four2ScoreEventsNew = [];
+      state.four3ScoreEventsAll = [];
+      state.four3ScoreEventsNew = [];
     }
     renderHeader();
     renderStats();
@@ -2201,6 +2229,7 @@
     const isScoreTwo = state.snapshotMode === 'score2';
     const isFour = state.snapshotMode === 'four';
     const isFour2 = state.snapshotMode === 'four2';
+    const isFour3 = state.snapshotMode === 'four3';
     const scoreSeries = isScore ? scoreSeriesFor(state.snapshotMode) : state.scoreSeries;
     const summary = Core.computeSummary(state.rolls, roll);
     const side = state.targetSide;
@@ -2223,13 +2252,15 @@
       els.snapshotRateLabel.textContent = '累计总分';
       els.snapshotRate.textContent = formatSignedScore(score);
       els.snapshotTarget.textContent = '达标线 ≥ 0 分';
-      els.snapshotDisclaimer.textContent = isFour2
-        ? '四珠路专用2在每个完整四格列的第 4 个结果出现时结算；加0分与不加不减都不改变累计总分。'
-        : isFour
-          ? '四珠路专用在每个完整四格列的第 4 个结果出现时结算，达标不代表之后会持续达标。'
-          : isScoreTwo
-            ? '累计总分在 +1 分结算或连续双数达到 3 次时变化，达标不代表之后会持续达标。'
-            : '累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。';
+      els.snapshotDisclaimer.textContent = isFour3
+        ? '四珠路专用3在每个完整四格列的第 4 个结果出现时结算；不加不减的列不改变累计总分，也不计次数。'
+        : isFour2
+          ? '四珠路专用2在每个完整四格列的第 4 个结果出现时结算；加0分与不加不减都不改变累计总分。'
+          : isFour
+            ? '四珠路专用在每个完整四格列的第 4 个结果出现时结算，达标不代表之后会持续达标。'
+            : isScoreTwo
+              ? '累计总分在 +1 分结算或连续双数达到 3 次时变化，达标不代表之后会持续达标。'
+              : '累计总分在 +1 分结算或连续双数达到 4 次时变化，达标不代表之后会持续达标。';
     } else {
       els.snapshotSubtitle.textContent = qualified
         ? '这次投掷后，' + label + '累计胜率达到 ' + formatPercent(rate) + '%，满足 ≥ ' + target + '% 的目标。'
@@ -2246,24 +2277,29 @@
     els.snapshotTotal.innerHTML = formatInt(roll) + ' <small>次</small>';
     els.snapshotOdd.innerHTML = formatInt(summary.odd) + ' <small>次</small>';
     els.snapshotEven.innerHTML = formatInt(summary.even) + ' <small>次</small>';
-    const plusTwoCount = (isFour || isFour2) && scoreSeries ? scoreSeries.plusTwoCounts[roll - 1] || 0 : 0;
-    const plusCount = scoreSeries && !isFour2
-      ? (isFour ? scoreSeries.plusOneCounts[roll - 1] || 0 : scoreSeries.plusCounts[roll - 1] || 0)
+    const hasPlusTwo = isFour || isFour2;
+    const hasPlusOne = !isFour2;
+    const hasZero = !isScoreTwo && !isFour3;
+    const hasMinusOne = isScoreTwo || isFour || isFour3;
+    const hasMinusTwo = !isScoreTwo && !isFour3;
+    const plusTwoCount = hasPlusTwo && scoreSeries ? scoreSeries.plusTwoCounts[roll - 1] || 0 : 0;
+    const plusCount = hasPlusOne && scoreSeries
+      ? ((isFour || isFour3) ? scoreSeries.plusOneCounts[roll - 1] || 0 : scoreSeries.plusCounts[roll - 1] || 0)
       : 0;
-    const zeroCount = !isScoreTwo && scoreSeries
+    const zeroCount = hasZero && scoreSeries
       ? (isFour2 ? scoreSeries.plusZeroCounts[roll - 1] || 0 : scoreSeries.zeroCounts[roll - 1] || 0)
       : 0;
-    const minusOneCount = scoreSeries && (isScoreTwo || isFour) ? scoreSeries.minusOneCounts[roll - 1] || 0 : 0;
-    const minusTwoCount = scoreSeries && !isScoreTwo
+    const minusOneCount = hasMinusOne && scoreSeries ? scoreSeries.minusOneCounts[roll - 1] || 0 : 0;
+    const minusTwoCount = hasMinusTwo && scoreSeries
       ? ((isFour || isFour2) ? scoreSeries.minusTwoCounts[roll - 1] || 0 : scoreSeries.minusCounts[roll - 1] || 0)
       : 0;
-    els.snapshotScoreStatsTitle.textContent = isFour2 ? '加减分统计 · 四珠路专用2' : isFour ? '加减分统计 · 四珠路专用' : isScoreTwo ? '加减分统计 · 分析二' : '加减分统计 · 分析一';
-    els.snapshotScoreStats.dataset.analysis = isFour2 ? 'four2' : isFour ? 'four' : isScoreTwo ? 'score2' : 'score';
+    els.snapshotScoreStatsTitle.textContent = isFour3 ? '加减分统计 · 四珠路专用3' : isFour2 ? '加减分统计 · 四珠路专用2' : isFour ? '加减分统计 · 四珠路专用' : isScoreTwo ? '加减分统计 · 分析二' : '加减分统计 · 分析一';
+    els.snapshotScoreStats.dataset.analysis = isFour3 ? 'four3' : isFour2 ? 'four2' : isFour ? 'four' : isScoreTwo ? 'score2' : 'score';
     els.snapshotPlusTwoStat.hidden = !(isFour || isFour2);
     els.snapshotPlusStat.hidden = isFour2;
-    els.snapshotZeroStat.hidden = isScoreTwo;
-    els.snapshotMinusOneStat.hidden = !(isScoreTwo || isFour);
-    els.snapshotMinusTwoStat.hidden = isScoreTwo;
+    els.snapshotZeroStat.hidden = isScoreTwo || isFour3;
+    els.snapshotMinusOneStat.hidden = !(isScoreTwo || isFour || isFour3);
+    els.snapshotMinusTwoStat.hidden = isScoreTwo || isFour3;
     els.snapshotZeroLabel.textContent = isFour2 ? '出现+0分次数' : '出现0分次数';
     els.snapshotPlusTwoCount.textContent = formatInt(plusTwoCount);
     els.snapshotPlusCount.textContent = formatInt(plusCount);
@@ -2272,7 +2308,7 @@
     els.snapshotMinusCount.textContent = formatInt(minusTwoCount);
 
     const requestedRows = Number(state.snapshotRows);
-    const forceFourGrid = isFour || isFour2;
+    const forceFourGrid = isFour || isFour2 || isFour3;
     const rows = forceFourGrid ? 4 : (FORMAT_ROWS.indexOf(requestedRows) !== -1 ? requestedRows : 2);
     els.snapTab2.parentElement.hidden = forceFourGrid;
     els.snapshotTabs.forEach(function (tab) {
@@ -2329,7 +2365,7 @@
   }
 
   function selectSnapshotRows(rows) {
-    if (state.snapshotMode === 'four' || state.snapshotMode === 'four2') {
+    if (state.snapshotMode === 'four' || state.snapshotMode === 'four2' || state.snapshotMode === 'four3') {
       return;
     }
     const requestedRows = Number(rows);
@@ -2608,6 +2644,7 @@
     const scoreSeries2 = Core.buildScoreSeriesTwo(rolls);
     const fourScoreSeries = Core.buildFourScoreSeries(rolls);
     const fourTwoScoreSeries = Core.buildFourTwoScoreSeries(rolls);
+    const fourThreeScoreSeries = Core.buildFourThreeScoreSeries(rolls);
     const header = [
       '序号',
       '结果',
@@ -2640,7 +2677,12 @@
       '四珠路2当前总分是否大于等于0',
       '四珠路2出现+2分次数',
       '四珠路2出现+0分次数',
-      '四珠路2出现-2分次数'
+      '四珠路2出现-2分次数',
+      '四珠路3本次结算分',
+      '四珠路3当前总分',
+      '四珠路3当前总分是否大于等于0',
+      '四珠路3出现+1分次数',
+      '四珠路3出现-1分次数'
     ];
     const lines = [header.join(',')];
     let oddCount = 0;
@@ -2661,6 +2703,8 @@
       const fourScoreQualified = currentFourScore >= Core.SCORE_TARGET ? '是' : '否';
       const currentFourTwoScore = fourTwoScoreSeries.scores[i];
       const fourTwoScoreQualified = currentFourTwoScore >= Core.SCORE_TARGET ? '是' : '否';
+      const currentFourThreeScore = fourThreeScoreSeries.scores[i];
+      const fourThreeScoreQualified = currentFourThreeScore >= Core.SCORE_TARGET ? '是' : '否';
       lines.push(
         [
           total,
@@ -2694,7 +2738,12 @@
           fourTwoScoreQualified,
           fourTwoScoreSeries.plusTwoCounts[i],
           fourTwoScoreSeries.plusZeroCounts[i],
-          fourTwoScoreSeries.minusTwoCounts[i]
+          fourTwoScoreSeries.minusTwoCounts[i],
+          fourThreeScoreSeries.deltas[i],
+          currentFourThreeScore,
+          fourThreeScoreQualified,
+          fourThreeScoreSeries.plusOneCounts[i],
+          fourThreeScoreSeries.minusOneCounts[i]
         ].join(',')
       );
     }
