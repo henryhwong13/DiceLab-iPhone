@@ -368,6 +368,30 @@
                 <div class="roll-grid" id="grid6" role="img" aria-label="六格排列结果"></div>
               </div>
             </div>
+
+            <div class="grid-panel grid-panel--seven">
+              <div class="grid-head">
+                <div class="grid-title-wrap">
+                  <span class="format-glyph format-glyph--seven" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  <div>
+                    <h4>七格排列</h4>
+                    <p>每列 7 次 · 自上而下，满列换列</p>
+                  </div>
+                </div>
+                <div class="grid-tools">
+                  <span class="col-badge" id="colCount7">0 列</span>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll7" data-direction="-1" aria-label="七格排列向左滚动" title="向左查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button type="button" class="scroll-btn" data-scroll-target="gridScroll7" data-direction="1" aria-label="七格排列向右滚动" title="向右查看">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="roll-scroll" id="gridScroll7" tabindex="0" aria-label="七格排列，可横向滚动">
+                <div class="roll-grid" id="grid7" role="img" aria-label="七格排列结果"></div>
+              </div>
+            </div>
           </div>
           <p class="results-hint" id="resultsHint"><span aria-hidden="true">↔</span> 拖动圆点区域、使用箭头或滚动条，横向查看全部结果</p>
         </section>
@@ -676,6 +700,7 @@
           <button type="button" class="snap-tab" id="snapTab3" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="3" tabindex="-1">三格排列</button>
           <button type="button" class="snap-tab" id="snapTab4" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="4" tabindex="-1">四格排列</button>
           <button type="button" class="snap-tab" id="snapTab6" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="6" tabindex="-1">六格排列</button>
+          <button type="button" class="snap-tab" id="snapTab7" role="tab" aria-selected="false" aria-controls="snapshotViewport" data-rows="7" tabindex="-1">七格排列</button>
         </div>
         <div class="snapshot-toolbar-meta">
           <span class="snapshot-focus-legend"><i class="focus-swatch" aria-hidden="true"></i>淡绿色 = 本次第 <b id="snapFocusNumber">1</b> 次</span>

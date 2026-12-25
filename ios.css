@@ -1750,4 +1750,14 @@ html.ios-mode .chart-zoom-reset {
     font-size: 7.5px;
     letter-spacing: 0;
   }
+
+  html.ios-mode .snap-tabs {
+    gap: 1px;
+  }
+
+  html.ios-mode .snap-tab {
+    padding: 0 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
 }

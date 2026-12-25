@@ -71,7 +71,8 @@ html[data-theme="dark"] {
 }
 
 .format-glyph--four,
-.format-glyph--six {
+.format-glyph--six,
+.format-glyph--seven {
   display: grid;
   grid-template-columns: repeat(2, 4px);
   grid-auto-rows: 4px;
@@ -80,7 +81,8 @@ html[data-theme="dark"] {
 }
 
 .format-glyph--four i,
-.format-glyph--six i {
+.format-glyph--six i,
+.format-glyph--seven i {
   width: 4px;
   height: 4px;
   border-width: 1.1px;
@@ -94,6 +96,18 @@ html[data-theme="dark"] {
 
 .format-glyph--four i:nth-child(3),
 .format-glyph--six i:nth-child(5) {
+  border-color: var(--odd);
+}
+
+.format-glyph--seven i:nth-child(2),
+.format-glyph--seven i:nth-child(4),
+.format-glyph--seven i:nth-child(6) {
+  border-color: var(--even);
+}
+
+.format-glyph--seven i:nth-child(3),
+.format-glyph--seven i:nth-child(5),
+.format-glyph--seven i:nth-child(7) {
   border-color: var(--odd);
 }
 
@@ -965,6 +979,18 @@ html[data-theme="dark"] .format-glyph--six i:nth-child(4) {
 
 html[data-theme="dark"] .format-glyph--four i:nth-child(3),
 html[data-theme="dark"] .format-glyph--six i:nth-child(5) {
+  border-color: var(--odd);
+}
+
+html[data-theme="dark"] .format-glyph--seven i:nth-child(2),
+html[data-theme="dark"] .format-glyph--seven i:nth-child(4),
+html[data-theme="dark"] .format-glyph--seven i:nth-child(6) {
+  border-color: var(--even);
+}
+
+html[data-theme="dark"] .format-glyph--seven i:nth-child(3),
+html[data-theme="dark"] .format-glyph--seven i:nth-child(5),
+html[data-theme="dark"] .format-glyph--seven i:nth-child(7) {
   border-color: var(--odd);
 }
 

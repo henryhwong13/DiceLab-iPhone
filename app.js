@@ -11,8 +11,8 @@
   const INTEGER_FORMAT = new Intl.NumberFormat('en-US');
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
   const COLOR_SCHEME_QUERY = window.matchMedia('(prefers-color-scheme: dark)');
-  const FORMAT_ROWS = [2, 3, 4, 6];
-  const FORMAT_NAMES = { 2: '两格', 3: '三格', 4: '四格', 6: '六格' };
+  const FORMAT_ROWS = [2, 3, 4, 6, 7];
+  const FORMAT_NAMES = { 2: '两格', 3: '三格', 4: '四格', 6: '六格', 7: '七格' };
   const THEME_CHOICES = ['system', 'light', 'dark'];
   const HANDLE_DB_NAME = 'parity-lab-files-v1';
   const HANDLE_STORE = 'handles';
@@ -317,14 +317,17 @@
       grid3: byId('grid3'),
       grid4: byId('grid4'),
       grid6: byId('grid6'),
+      grid7: byId('grid7'),
       gridScroll2: byId('gridScroll2'),
       gridScroll3: byId('gridScroll3'),
       gridScroll4: byId('gridScroll4'),
       gridScroll6: byId('gridScroll6'),
+      gridScroll7: byId('gridScroll7'),
       colCount2: byId('colCount2'),
       colCount3: byId('colCount3'),
       colCount4: byId('colCount4'),
       colCount6: byId('colCount6'),
+      colCount7: byId('colCount7'),
       historyList: byId('historyList'),
       historyCount: byId('historyCount'),
       historyPrevBtn: byId('historyPrevBtn'),
@@ -403,6 +406,7 @@
       snapTab3: byId('snapTab3'),
       snapTab4: byId('snapTab4'),
       snapTab6: byId('snapTab6'),
+      snapTab7: byId('snapTab7'),
       snapFocusNumber: byId('snapFocusNumber'),
       settingsBtn: byId('settingsBtn'),
       settingsDialog: byId('settingsDialog'),
@@ -441,9 +445,10 @@
       { rows: 2, grid: els.grid2, scroller: els.gridScroll2, colCount: els.colCount2 },
       { rows: 3, grid: els.grid3, scroller: els.gridScroll3, colCount: els.colCount3 },
       { rows: 4, grid: els.grid4, scroller: els.gridScroll4, colCount: els.colCount4 },
-      { rows: 6, grid: els.grid6, scroller: els.gridScroll6, colCount: els.colCount6 }
+      { rows: 6, grid: els.grid6, scroller: els.gridScroll6, colCount: els.colCount6 },
+      { rows: 7, grid: els.grid7, scroller: els.gridScroll7, colCount: els.colCount7 }
     ];
-    els.snapshotTabs = [els.snapTab2, els.snapTab3, els.snapTab4, els.snapTab6];
+    els.snapshotTabs = [els.snapTab2, els.snapTab3, els.snapTab4, els.snapTab6, els.snapTab7];
     els.scrollButtons = Array.from(document.querySelectorAll('.scroll-btn'));
   }
 
@@ -2325,7 +2330,7 @@
     els.snapshotGrid.innerHTML = columnsToHTML(columns, roll);
     els.snapshotGrid.setAttribute(
       'aria-label',
-      rows + '格排列：前 ' + formatInt(roll) + ' 次结果，每列自上而下 ' + rows + ' 次，共 ' + formatInt(columns.length) +
+      FORMAT_NAMES[rows] + '排列：前 ' + formatInt(roll) + ' 次结果，每列自上而下 ' + rows + ' 次，共 ' + formatInt(columns.length) +
         ' 列；其中单数 ' + formatInt(summary.odd) + ' 次，双数 ' + formatInt(summary.even) +
         ' 次；第 ' + formatInt(roll) + ' 次已用淡绿色标出。'
     );
@@ -3017,6 +3022,7 @@
     bindDragScroll(els.gridScroll3, scheduleScrollButtonsUpdate);
     bindDragScroll(els.gridScroll4, scheduleScrollButtonsUpdate);
     bindDragScroll(els.gridScroll6, scheduleScrollButtonsUpdate);
+    bindDragScroll(els.gridScroll7, scheduleScrollButtonsUpdate);
     bindDragScroll(els.snapshotViewport, updateSnapshotJumpButtons);
 
     els.snapshotClose.addEventListener('click', function () {
@@ -3396,6 +3402,7 @@
     gridObserver.observe(els.gridScroll3);
     gridObserver.observe(els.gridScroll4);
     gridObserver.observe(els.gridScroll6);
+    gridObserver.observe(els.gridScroll7);
     gridObserver.observe(els.historyList);
     gridObserver.observe(els.snapshotViewport);
   }
