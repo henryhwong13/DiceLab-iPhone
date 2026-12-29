@@ -1761,3 +1761,34 @@ html.ios-mode .chart-zoom-reset {
     white-space: nowrap;
   }
 }
+
+@media (max-width: 480px) {
+  html.ios-mode .analysis-tabs:has(.analysis-tab:nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    padding: 3px;
+  }
+
+  html.ios-mode .analysis-tabs:has(.analysis-tab:nth-child(7)) .analysis-tab {
+    grid-column: span 3;
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 0;
+  }
+
+  html.ios-mode .analysis-tabs:has(.analysis-tab:nth-child(7)) .analysis-tab:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
+  html.ios-mode .analysis-tabs:has(.analysis-tab:nth-child(7)) .analysis-tab-copy strong {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  html.ios-mode .analysis-tabs:has(.analysis-tab:nth-child(7)) .analysis-tab-copy small {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}

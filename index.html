@@ -414,6 +414,11 @@
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
                 <span class="analysis-tab-copy"><strong>加减分二</strong><small>规则二</small></span>
               </button>
+              <button type="button" class="analysis-tab" id="analysisTabScore3" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="score3" aria-label="加减分分析三" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>加减分三</strong><small>规则三</small></span>
+              </button>
               <button type="button" class="analysis-tab" id="analysisTabFour" role="tab" aria-selected="false"
                       aria-controls="analysisContent" data-analysis-tab="four" aria-label="四珠路专用" tabindex="-1">
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
@@ -481,6 +486,17 @@
                 <span class="score-rule-copy"><strong>连续 ≥ 3 次双数</strong><small>第 3 次双数立即 −1，每段一次</small></span>
               </div>
               <p class="score-rule-note">分析二的 +1 与分析一完全一致：只有单独且连续 2 次双数，并且前一位、后一位结果都是单数时，才在后面的单数处 +1。只要连续双数到达第 3 次，这一投就立即 −1 并记一次「出现-1分次数」，不必等后面的单数；同一段继续延长到第 4、5…次不重复扣分。连续 1 次双数、开头没有前置单数的 2 连双数，不加减分。</p>
+            </div>
+            <div class="score-rules score-rules--two" id="scoreRulesThree" aria-label="加减分分析三规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>单独连续 3 次双数</strong><small>前后都是单数，在随后单数处 +1</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−1<small>分</small></span>
+                <span class="score-rule-copy"><strong>连续 ≥ 4 次双数</strong><small>第 4 次双数立即 −1，每段一次</small></span>
+              </div>
+              <p class="score-rule-note">分析三：只有恰好连续 3 次双数，且这 3 次双数的前一位、后一位结果都是单数时，才在后面的单数处 +1 并记一次「出现+1分次数」。开头没有前置单数的 3 连双数不 +1。只要连续双数到达第 4 次，这一投就立即 −1 并记一次「出现-1分次数」，不必等后面的单数；同一段继续延长到第 5、6…次不重复扣分。其他情况不加减分。</p>
             </div>
             <div class="score-rules score-rules--four" id="fourRules" aria-label="四珠路专用规则" hidden>
               <div class="score-rule score-rule--gain">

@@ -266,6 +266,54 @@
   }
 
   /**
+   * 加减分分析三。
+   *
+   * - 恰好连续 3 次双数，且这 3 次双数前一位、后一位都是单数：
+   *   在后面的单数处 +1 分，并计入出现+1分次数；
+   * - 连续 4 次及以上双数：第 4 次双数这一投立即 −1 分并计入出现-1分次数，
+   *   同一段继续延长到第 5、6…次不重复扣分；
+   * - 其余情况不加减分。开头没有前置单数的 3 连双数不 +1。
+   */
+  function buildScoreSeriesThree(rolls) {
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusCounts = new Uint32Array(length);
+    const minusOneCounts = new Uint32Array(length);
+    let score = 0;
+    let evenRun = 0;
+    let hasLeadingOdd = false;
+    let plusTotal = 0;
+    let minusOneTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      const isEven = (rolls[i] & 1) === RESULT.EVEN;
+      if (isEven) {
+        if (evenRun === 0) {
+          hasLeadingOdd = i > 0 && (rolls[i - 1] & 1) === RESULT.ODD;
+        }
+        evenRun += 1;
+        if (evenRun === 4) {
+          score -= 1;
+          deltas[i] = -1;
+          minusOneTotal += 1;
+        }
+      } else if (evenRun > 0) {
+        if (evenRun === 3 && hasLeadingOdd) {
+          score += 1;
+          deltas[i] = 1;
+          plusTotal += 1;
+        }
+        evenRun = 0;
+        hasLeadingOdd = false;
+      }
+      scores[i] = score;
+      plusCounts[i] = plusTotal;
+      minusOneCounts[i] = minusOneTotal;
+    }
+    return { scores, deltas, plusCounts, minusOneCounts };
+  }
+
+  /**
    * 四珠路专用。
    *
    * 按四格排列的列分组：第 1–4 次为第 1 列，第 5–8 次为第 2 列……
@@ -524,6 +572,7 @@
     findMoments,
     buildScoreSeries,
     buildScoreSeriesTwo,
+    buildScoreSeriesThree,
     buildFourScoreSeries,
     FOUR_TWO_OUTCOMES,
     buildFourTwoScoreSeries,
