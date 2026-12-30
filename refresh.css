@@ -1865,6 +1865,161 @@ html[data-theme="dark"] .chart-zoom-readout {
   }
 }
 
+/* ── iOS 14 / Safari <= 15.3 fallbacks without :has() or native <dialog> ── */
+
+@media (min-width: 741px) {
+  .analysis-tabs.analysis-tabs--many {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab {
+    gap: 5px;
+    padding: 5px 7px 5px 5px;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab-icon {
+    width: 23px;
+    height: 23px;
+    border-radius: 8px;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab-copy strong {
+    font-size: 11px;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab-copy small {
+    font-size: 8px;
+  }
+
+  .analysis-tabs.analysis-tabs--seven {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab {
+    justify-content: center;
+    gap: 0;
+    padding: 5px 8px;
+    text-align: center;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-icon {
+    display: none;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-copy {
+    align-items: center;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-copy strong {
+    font-size: 11px;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-copy small {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .analysis-tabs.analysis-tabs--many {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab {
+    padding: 6px 0;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab-copy strong {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+
+  .analysis-tabs.analysis-tabs--many .analysis-tab-copy small {
+    font-size: 7.5px;
+  }
+
+  .analysis-tabs.analysis-tabs--seven {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab {
+    grid-column: span 3;
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 0;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-copy strong {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .analysis-tabs.analysis-tabs--seven .analysis-tab-copy small {
+    font-size: 8px;
+  }
+}
+
+dialog.sheet:not([open]) {
+  display: none;
+}
+
+html.no-native-dialog dialog.sheet {
+  display: none;
+}
+
+html.no-native-dialog dialog.sheet[open] {
+  display: flex;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100vh;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 24px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: rgba(19, 25, 36, 0.35);
+  -webkit-backdrop-filter: blur(9px) saturate(0.95);
+  backdrop-filter: blur(9px) saturate(0.95);
+  z-index: 1000;
+  animation: none;
+}
+
+html.no-native-dialog dialog.sheet[open] > .sheet-inner {
+  width: min(930px, calc(100vw - 48px));
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  margin: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.no-native-dialog dialog.snapshot-dialog[open] > .sheet-inner {
+  width: min(950px, calc(100vw - 48px));
+}
+
+html.no-native-dialog dialog.about-dialog[open] > .sheet-inner {
+  width: min(800px, calc(100vw - 48px));
+}
+
 @media (max-width: 480px) {
   .analysis-tabs:has(.analysis-tab:nth-child(7)) {
     display: grid;

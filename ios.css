@@ -1792,3 +1792,86 @@ html.ios-mode .chart-zoom-reset {
     letter-spacing: 0;
   }
 }
+
+@media (max-width: 480px) {
+  html.ios-mode .analysis-tabs.analysis-tabs--many {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--many .analysis-tab {
+    padding: 6px 0;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--many .analysis-tab-copy strong {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--many .analysis-tab-copy small {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--seven {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    padding: 3px;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--seven .analysis-tab {
+    grid-column: span 3;
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 0;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--seven .analysis-tab:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--seven .analysis-tab-copy strong {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  html.ios-mode .analysis-tabs.analysis-tabs--seven .analysis-tab-copy small {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+
+html.ios-mode.no-native-dialog dialog.sheet[open] {
+  display: flex !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+  border-radius: 0 !important;
+  background: rgba(19, 25, 36, 0.35) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(0.95);
+  backdrop-filter: blur(9px) saturate(0.95);
+  animation: none !important;
+}
+
+html.ios-mode.no-native-dialog dialog.sheet[open] > .sheet-inner {
+  width: 100% !important;
+  max-width: 640px !important;
+  max-height: 92vh !important;
+  margin: 0 auto !important;
+  border-radius: 24px 24px 0 0 !important;
+  -webkit-overflow-scrolling: touch;
+}

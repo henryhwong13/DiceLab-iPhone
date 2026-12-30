@@ -14,6 +14,12 @@
   const FORMAT_ROWS = [2, 3, 4, 6, 7];
   const FORMAT_NAMES = { 2: '两格', 3: '三格', 4: '四格', 6: '六格', 7: '七格' };
   const THEME_CHOICES = ['system', 'light', 'dark'];
+  const NATIVE_DIALOG = typeof HTMLDialogElement === 'function' &&
+    typeof HTMLDialogElement.prototype.showModal === 'function' &&
+    typeof HTMLDialogElement.prototype.close === 'function';
+  if (!NATIVE_DIALOG) {
+    document.documentElement.classList.add('no-native-dialog');
+  }
   const HANDLE_DB_NAME = 'parity-lab-files-v1';
   const HANDLE_STORE = 'handles';
   const EXPORT_DIR_KEY = 'csvExportDirectory';
@@ -446,6 +452,8 @@
     els.sideButtons = Array.from(document.querySelectorAll('#sideToggle .segmented-btn'));
     els.modeButtons = Array.from(document.querySelectorAll('#modeToggle .mode-btn'));
     els.analysisTabButtons = Array.from(document.querySelectorAll('#analysisTabs .analysis-tab'));
+    els.analysisTabs.classList.toggle('analysis-tabs--many', els.analysisTabButtons.length >= 6);
+    els.analysisTabs.classList.toggle('analysis-tabs--seven', els.analysisTabButtons.length >= 7);
     els.themeButtons = Array.from(document.querySelectorAll('#themePicker .theme-option'));
     els.settingsSideButtons = Array.from(document.querySelectorAll('#settingsSideToggle .segmented-btn'));
     els.settingsModeButtons = Array.from(document.querySelectorAll('#settingsModeToggle .segmented-btn'));
@@ -829,8 +837,8 @@
     if (!record) {
       return false;
     }
-    if (els.snapshotDialog.open) {
-      els.snapshotDialog.close();
+    if (dialogIsOpen(els.snapshotDialog)) {
+      closeDialog(els.snapshotDialog);
     }
     state.rolls = unpackRolls(record.sequence);
     state.runNumber = record.runNo || 1;
@@ -958,8 +966,8 @@
     if (!hasData()) {
       return;
     }
-    if (els.snapshotDialog.open) {
-      els.snapshotDialog.close();
+    if (dialogIsOpen(els.snapshotDialog)) {
+      closeDialog(els.snapshotDialog);
     }
     state.rolls = null;
     state.summary = null;
@@ -2228,8 +2236,66 @@
 
   // ── snapshot dialog ─────────────────────────────────────────────────────
 
+  const DIALOG_RETURN_FOCUS = new WeakMap();
+
   function syncDialogClass() {
     document.documentElement.classList.toggle('has-dialog', Boolean(document.querySelector('dialog[open]')));
+  }
+
+  function dialogIsOpen(dialog) {
+    return NATIVE_DIALOG ? Boolean(dialog.open) : dialog.hasAttribute('open');
+  }
+
+  function openDialog(dialog) {
+    if (NATIVE_DIALOG) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      return;
+    }
+    if (dialog.hasAttribute('open')) {
+      return;
+    }
+    DIALOG_RETURN_FOCUS.set(dialog, document.activeElement);
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('open', '');
+    dialog.classList.add('is-fallback-open');
+    const focusTarget = dialog.querySelector('[autofocus], button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    if (focusTarget) {
+      window.setTimeout(function () {
+        try {
+          focusTarget.focus({ preventScroll: true });
+        } catch (error) {
+          try { focusTarget.focus(); } catch (ignored) {}
+        }
+      }, 0);
+    }
+  }
+
+  function closeDialog(dialog) {
+    if (NATIVE_DIALOG) {
+      if (dialog.open) {
+        dialog.close();
+      }
+      return;
+    }
+    if (!dialog.hasAttribute('open')) {
+      return;
+    }
+    dialog.removeAttribute('open');
+    dialog.classList.remove('is-fallback-open');
+    syncDialogClass();
+    const previous = DIALOG_RETURN_FOCUS.get(dialog);
+    DIALOG_RETURN_FOCUS.delete(dialog);
+    if (previous && typeof previous.focus === 'function' && document.contains(previous)) {
+      try {
+        previous.focus({ preventScroll: true });
+      } catch (error) {
+        try { previous.focus(); } catch (ignored) {}
+      }
+    }
+    dialog.dispatchEvent(new Event('close'));
   }
 
   function updateSnapshotJumpButtons() {
@@ -2388,9 +2454,7 @@
     renderSnapshot();
     updateActiveChips();
     renderChart();
-    if (!els.snapshotDialog.open) {
-      els.snapshotDialog.showModal();
-    }
+    openDialog(els.snapshotDialog);
     els.toast.classList.remove('is-visible');
     syncDialogClass();
     window.requestAnimationFrame(function () {
@@ -2415,8 +2479,8 @@
   }
 
   function openAbout() {
-    if (!els.aboutDialog.open) {
-      els.aboutDialog.showModal();
+    if (!dialogIsOpen(els.aboutDialog)) {
+      openDialog(els.aboutDialog);
       els.toast.classList.remove('is-visible');
       syncDialogClass();
     }
@@ -2634,17 +2698,17 @@
   }
 
   function openSettings() {
-    if (!els.settingsDialog.open) {
+    if (!dialogIsOpen(els.settingsDialog)) {
       syncSettingsControls(true);
-      els.settingsDialog.showModal();
+      openDialog(els.settingsDialog);
       els.toast.classList.remove('is-visible');
       syncDialogClass();
     }
   }
 
   function closeSettings() {
-    if (els.settingsDialog.open) {
-      els.settingsDialog.close();
+    if (dialogIsOpen(els.settingsDialog)) {
+      closeDialog(els.settingsDialog);
     }
   }
 
@@ -3068,14 +3132,14 @@
     bindDragScroll(els.snapshotViewport, updateSnapshotJumpButtons);
 
     els.snapshotClose.addEventListener('click', function () {
-      els.snapshotDialog.close();
+      closeDialog(els.snapshotDialog);
     });
     els.snapshotCloseBtn.addEventListener('click', function () {
-      els.snapshotDialog.close();
+      closeDialog(els.snapshotDialog);
     });
     els.snapshotDialog.addEventListener('click', function (event) {
       if (event.target === els.snapshotDialog) {
-        els.snapshotDialog.close();
+        closeDialog(els.snapshotDialog);
       }
     });
     els.snapshotDialog.addEventListener('close', syncDialogClass);
@@ -3114,14 +3178,14 @@
     els.snapshotViewport.addEventListener('scroll', scheduleScrollButtonsUpdate, { passive: true });
 
     els.aboutClose.addEventListener('click', function () {
-      els.aboutDialog.close();
+      closeDialog(els.aboutDialog);
     });
     els.aboutCloseBtn.addEventListener('click', function () {
-      els.aboutDialog.close();
+      closeDialog(els.aboutDialog);
     });
     els.aboutDialog.addEventListener('click', function (event) {
       if (event.target === els.aboutDialog) {
-        els.aboutDialog.close();
+        closeDialog(els.aboutDialog);
       }
     });
     els.aboutDialog.addEventListener('close', syncDialogClass);
@@ -3135,6 +3199,22 @@
       }
     });
     els.settingsDialog.addEventListener('close', syncDialogClass);
+
+    if (!NATIVE_DIALOG) {
+      document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+          return;
+        }
+        const dialogs = [els.aboutDialog, els.settingsDialog, els.snapshotDialog];
+        for (let i = 0; i < dialogs.length; i += 1) {
+          if (dialogIsOpen(dialogs[i])) {
+            event.preventDefault();
+            closeDialog(dialogs[i]);
+            break;
+          }
+        }
+      });
+    }
 
     els.themeButtons.forEach(function (button) {
       button.addEventListener('click', function () {
