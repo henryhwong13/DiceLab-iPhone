@@ -1576,6 +1576,7 @@ html.ios-mode .analysis-tab.is-active {
 
 html.ios-mode .analysis-tab[data-analysis-tab^="score"].is-active,
 html.ios-mode .analysis-tab[data-analysis-tab^="four"].is-active,
+html.ios-mode .analysis-tab[data-analysis-tab="sixH"].is-active,
 html.ios-mode .analysis-tab[data-analysis-tab="rate"].is-active {
   color: var(--ios-label);
 }
@@ -1654,12 +1655,14 @@ html.ios-mode .score-rule-note {
 }
 
 html.ios-mode .analysis-content[data-analysis^="score"] .chart-line,
-html.ios-mode .analysis-content[data-analysis^="four"] .chart-line {
+html.ios-mode .analysis-content[data-analysis^="four"] .chart-line,
+html.ios-mode .analysis-content[data-analysis="sixH"] .chart-line {
   filter: drop-shadow(0 4px 6px rgba(14, 159, 134, 0.16));
 }
 
 html.ios-mode .analysis-content[data-analysis^="score"] .chart-target-line.chart-zero-line,
-html.ios-mode .analysis-content[data-analysis^="four"] .chart-target-line.chart-zero-line {
+html.ios-mode .analysis-content[data-analysis^="four"] .chart-target-line.chart-zero-line,
+html.ios-mode .analysis-content[data-analysis="sixH"] .chart-target-line.chart-zero-line {
   stroke: var(--score-strong);
 }
 
@@ -1874,4 +1877,45 @@ html.ios-mode.no-native-dialog dialog.sheet[open] > .sheet-inner {
   margin: 0 auto !important;
   border-radius: 24px 24px 0 0 !important;
   -webkit-overflow-scrolling: touch;
+}
+
+/* ── nine analysis tabs on iPhone: 3 x 3, controlled by JS class (no :has()) ── */
+
+html.ios-mode #analysisTabs.analysis-tabs--nine {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  padding: 3px;
+}
+
+html.ios-mode #analysisTabs.analysis-tabs--nine .analysis-tab {
+  grid-column: auto;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  flex: initial;
+  padding: 6px 2px;
+  gap: 0;
+  justify-content: center;
+}
+
+html.ios-mode #analysisTabs.analysis-tabs--nine .analysis-tab-icon {
+  display: none;
+}
+
+html.ios-mode #analysisTabs.analysis-tabs--nine .analysis-tab-copy {
+  align-items: center;
+  text-align: center;
+}
+
+html.ios-mode #analysisTabs.analysis-tabs--nine .analysis-tab-copy strong {
+  font-size: 11px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+html.ios-mode #analysisTabs.analysis-tabs--nine .analysis-tab-copy small {
+  font-size: 8px;
+  letter-spacing: 0;
 }

@@ -434,6 +434,16 @@
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"></use></svg></span>
                 <span class="analysis-tab-copy"><strong>四珠路专用3</strong><small>红1蓝0</small></span>
               </button>
+              <button type="button" class="analysis-tab" id="analysisTabFourH" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="fourH" aria-label="四珠横路加减分" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>四珠横路加减分</strong><small>四格横路</small></span>
+              </button>
+              <button type="button" class="analysis-tab" id="analysisTabSixH" role="tab" aria-selected="false"
+                      aria-controls="analysisContent" data-analysis-tab="sixH" aria-label="六珠横路加减分" tabindex="-1">
+                <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus-minus"></use></svg></span>
+                <span class="analysis-tab-copy"><strong>六珠横路加减分</strong><small>六格横路</small></span>
+              </button>
               <button type="button" class="analysis-tab" id="analysisTabRate" role="tab" aria-selected="false"
                       aria-controls="analysisContent" data-analysis-tab="rate" tabindex="-1">
                 <span class="analysis-tab-icon" aria-hidden="true"><svg class="icon"><use href="#i-target"></use></svg></span>
@@ -554,6 +564,36 @@
                 <span class="score-rule-copy"><strong>其余情况：不加不减</strong><small class="four-patterns">0000 · 0001 · 0010 · 0011 · 0100 · 0101 · 1000 · 1001 · 1010 · 1011</small></span>
               </div>
               <p class="score-rule-note">四珠路专用3只按四格排列的每一列判定。本次固定双数（红色）= 1、单数（蓝色）= 0，每列自上而下读成四位图案；每列第 4 个结果出现时结算一次，尾列不足 4 次暂不计分、不计次数。1101、1100、0110 各计一次出现+1分次数；1110、1111、0111 各计一次出现-1分次数；其余 10 种为不加不减，不改变总分，也不计入任何次数。</p>
+            </div>
+            <div class="score-rules" id="fourHRules" aria-label="四珠横路加减分规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排独立连续 2 个红双数</strong><small>左右紧邻都是蓝单数，右侧单数处 +1</small></span>
+              </div>
+              <div class="score-rule score-rule--zero">
+                <span class="score-rule-value">0<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排恰好连续 3 个红双数</strong><small>后续蓝单数确认记 0 分，行首三连也计</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−2<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排连续 ≥ 4 个红双数</strong><small>第 4 个红当投立即 −2，每段一次</small></span>
+              </div>
+              <p class="score-rule-note">四珠横路加减分只用四格排列：每列自上而下 4 次，满列后向右开新列，再把四条横路各自从左到右单独判断，行与行互不影响，不跨行也不回绕。恰好连续 2 个红双数且左右紧邻都是蓝单数，在右侧单数出现时 +1 并计一次出现+1分次数；恰好连续 3 个红双数由后续蓝单数确认后计一次出现0分次数，行首没有左邻的三连也计；连续达到第 4 个红双数当投立即 −2 并计一次出现-2分次数，同一段只扣一次，之后闭合也不再记 0 分或 +1。最后一列不完整时按已显示结果接入对应行，行尾缺少右侧单数的二连、三连不结算。</p>
+            </div>
+            <div class="score-rules" id="sixHRules" aria-label="六珠横路加减分规则" hidden>
+              <div class="score-rule score-rule--gain">
+                <span class="score-rule-value">+1<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排独立连续 2 个红双数</strong><small>左右紧邻都是蓝单数，右侧单数处 +1</small></span>
+              </div>
+              <div class="score-rule score-rule--zero">
+                <span class="score-rule-value">0<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排恰好连续 3 个红双数</strong><small>后续蓝单数确认记 0 分，行首三连也计</small></span>
+              </div>
+              <div class="score-rule score-rule--loss">
+                <span class="score-rule-value">−2<small>分</small></span>
+                <span class="score-rule-copy"><strong>横排连续 ≥ 4 个红双数</strong><small>第 4 个红当投立即 −2，每段一次</small></span>
+              </div>
+              <p class="score-rule-note">六珠横路加减分只用六格排列：每列自上而下 6 次，满列后向右开新列，再把六条横路各自从左到右单独判断，行与行互不影响，不跨行也不回绕。恰好连续 2 个红双数且左右紧邻都是蓝单数，在右侧单数出现时 +1 并计一次出现+1分次数；恰好连续 3 个红双数由后续蓝单数确认后计一次出现0分次数，行首没有左邻的三连也计；连续达到第 4 个红双数当投立即 −2 并计一次出现-2分次数，同一段只扣一次，之后闭合也不再记 0 分或 +1。最后一列不完整时按已显示结果接入对应行，行尾缺少右侧单数的二连、三连不结算。</p>
             </div>
           </div>
           <p class="target-error" id="targetError" role="alert" hidden></p>

@@ -314,6 +314,73 @@
   }
 
   /**
+   * 横路加减分通用规则（四珠横路使用 rows=4，六珠横路使用 rows=6）。
+   *
+   * 排列仍按列自上而下填 rows 次后向右开新列；每一横排从左到右独立判断，
+   * 相当于把位于同一行的结果按列顺序抽成一条序列，再套用加减分分析一的规则：
+   * - 恰好连续 2 个双数，且这两个双数所在横排的前后紧邻都是单数：在后面的单数处 +1；
+   * - 恰好连续 3 个双数，后面紧接着单数确认：记一次 0 分（开头三连也计）；
+   * - 连续达到 4 个双数：第 4 个双数当投立即 −2，每段一次；
+   * - 其余情况不加减分。最后一列不完整时，按已经显示的结果接在对应行尾。
+   */
+  function buildHorizontalScoreSeries(rolls, rows) {
+    assertInteger(rows, 'rows');
+    if (rows < 1) {
+      throw new RangeError('rows 必须大于 0');
+    }
+    const length = rolls.length;
+    const scores = new Int32Array(length);
+    const deltas = new Int8Array(length);
+    const plusCounts = new Uint32Array(length);
+    const zeroCounts = new Uint32Array(length);
+    const minusCounts = new Uint32Array(length);
+    const runLengths = new Uint32Array(rows);
+    const leadingOdds = new Uint8Array(rows);
+    let score = 0;
+    let plusTotal = 0;
+    let zeroTotal = 0;
+    let minusTotal = 0;
+    for (let i = 0; i < length; i += 1) {
+      const lane = i % rows;
+      const isEven = (rolls[i] & 1) === RESULT.EVEN;
+      if (isEven) {
+        if (runLengths[lane] === 0) {
+          leadingOdds[lane] = i >= rows && (rolls[i - rows] & 1) === RESULT.ODD ? 1 : 0;
+        }
+        runLengths[lane] += 1;
+        if (runLengths[lane] === 4) {
+          score -= 2;
+          deltas[i] = -2;
+          minusTotal += 1;
+        }
+      } else if (runLengths[lane] > 0) {
+        if (runLengths[lane] === 2 && leadingOdds[lane]) {
+          score += 1;
+          deltas[i] = 1;
+          plusTotal += 1;
+        } else if (runLengths[lane] === 3) {
+          zeroTotal += 1;
+        }
+        runLengths[lane] = 0;
+        leadingOdds[lane] = 0;
+      }
+      scores[i] = score;
+      plusCounts[i] = plusTotal;
+      zeroCounts[i] = zeroTotal;
+      minusCounts[i] = minusTotal;
+    }
+    return { scores, deltas, plusCounts, zeroCounts, minusCounts };
+  }
+
+  function buildFourHorizontalScoreSeries(rolls) {
+    return buildHorizontalScoreSeries(rolls, 4);
+  }
+
+  function buildSixHorizontalScoreSeries(rolls) {
+    return buildHorizontalScoreSeries(rolls, 6);
+  }
+
+  /**
    * 四珠路专用。
    *
    * 按四格排列的列分组：第 1–4 次为第 1 列，第 5–8 次为第 2 列……
@@ -573,6 +640,9 @@
     buildScoreSeries,
     buildScoreSeriesTwo,
     buildScoreSeriesThree,
+    buildHorizontalScoreSeries,
+    buildFourHorizontalScoreSeries,
+    buildSixHorizontalScoreSeries,
     buildFourScoreSeries,
     FOUR_TWO_OUTCOMES,
     buildFourTwoScoreSeries,
